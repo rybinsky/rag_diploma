@@ -1,0 +1,4 @@
+defaults:
+  - _self_
+  - llm: openai_client
+  - vector_store: in_memory

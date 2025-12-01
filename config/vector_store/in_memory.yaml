@@ -1,0 +1,3 @@
+defaults:
+  - _self_
+  - embedding: openai_client

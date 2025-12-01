@@ -22,7 +22,6 @@ class LangChainOpenAILLM(LLM):
     client: Optional[OpenAI] = None
 
     def model_post_init(self, __context) -> None:
-        # Создаём клиент только после pydantic-инициализации
         self.client = OpenAI(base_url=self.base_url, api_key=self.api_key)
 
     def _call(self, prompt: str, **kwargs) -> str:

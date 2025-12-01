@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nikita-qwen3-8b-fp16-vllm-h100
+  namespace: llm-ucp
+  labels:
+    app: nikita-qwen3-8b-fp16-vllm-h100
+    llm-svc/llm-ucp: "true"
+    network-policy/svc-llm-ucp-access: "true"
+  annotations:
+    kubernetes.io/change-cause: "Deployment of qwen3 8b fp16 model"
+    vk.team/scheduleShared: "true"
+spec:
+  replicas: 8
+  selector:
+    matchLabels:
+      app: nikita-qwen3-8b-fp16-vllm-h100
+  template:
+    metadata:
+      annotations:
+        vk.team/scheduleShared: "true"
+      labels:
+        app: nikita-qwen3-8b-fp16-vllm-h100
+        llm-svc/llm-ucp: "true"
+        network-policy/svc-llm-ucp-access: "true"
+    spec:
+      containers:
+        - name: vllm
+          image: registry-gitlab.corp.mail.ru/platforma-adm/ml/registry/ucp/vllm-openai:v0.11.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              protocol: TCP
+            - containerPort: 8000
+              protocol: TCP
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              vllm serve \
+                Qwen/Qwen3-8B \
+                --host 0.0.0.0 \
+                --port 8000 \
+                --max-model-len 8096 \
+                --gpu-memory-utilization 0.95
+          env:
+            - name: CUDA_VISIBLE_DEVICES
+              value: "0"
+            - name: VLLM_LOGGING_LEVEL
+              value: "INFO"
+            - name: HF_ENDPOINT
+              value: "http://huggingface.proxy"
+            - name: HF_HUB_DISABLE_XET
+              value: "1"
+          resources:
+            requests:
+              cpu: "27"
+              memory: 181Gi
+              nvidia.com/gpu.h100.pa: "1"
+            limits:
+              cpu: "27"
+              memory: 226Gi
+              nvidia.com/gpu.h100.pa: "1"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 400
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 400
+            periodSeconds: 5
+      restartPolicy: Always
+      dnsPolicy: ClusterFirst
+      schedulerName: default-scheduler
+      securityContext:
+        fsGroup: 100
+      terminationGracePeriodSeconds: 30
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%

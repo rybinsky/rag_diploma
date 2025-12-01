@@ -1,0 +1,3 @@
+base_url: http://localhost:8765/v1
+api_key: EMPTY
+model_name: Qwen/Qwen3-8B

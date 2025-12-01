@@ -21,8 +21,9 @@ class BaseEmbeddings(Embeddings, ABC):
 
 
 class OpenAIEmbeddings(BaseEmbeddings):
-    def __init__(self, client: OpenAI, model_name: str, timeout_sec: int = 20) -> None:
-        self.client = client
+    def __init__(self, *, base_url: str, api_key: str, model_name: str, timeout_sec: int = 20) -> None:
+        super().__init__()
+        self.client = OpenAI(base_url=base_url, api_key=api_key)
         self.model_name = model_name
         self.timeout_sec = timeout_sec
 

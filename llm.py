@@ -16,7 +16,7 @@ class LangChainOpenAILLM(LLM):
     model_name: str = Field(...)
     base_url: str = Field(...)
     api_key: str = Field(...)
-    timeout_sec: int = Field(...)
+    timeout_sec: int = Field(20)
     reasoning: bool = Field(False)
 
     client: Optional[OpenAI] = None

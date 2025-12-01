@@ -1,47 +1,46 @@
 from abc import ABC, abstractmethod
-from typing import Optional
-
+from typing import Any, Callable, Dict, List, Optional, Union
 from langchain_core.documents import Document
 
-from langchain_community.vectorstores.faiss import FAISS
 from langchain_core.embeddings import Embeddings
-
+from langchain_community.vectorstores.faiss import FAISS
 from langchain_core.vectorstores import InMemoryVectorStore
 
 
 class BaseVectorStore(ABC):
-    @abstractmethod
-    def add_documents(self, docs: list[Document]) -> None:
-        pass
+    def __init__(self):
+        self.vectorstore: Optional[Union[FAISS, InMemoryVectorStore]] = None
 
     @abstractmethod
-    def similarity_search(self, query: str, k: int = 5, filter: Optional[dict] = None) -> list[Document]:
+    def add_documents(self, documents: List[Document]) -> None:
         pass
+
+    def similarity_search(
+        self, query: str, k: int = 5, filter: Optional[Dict[str, Any]] = None
+    ) -> List[Document]:
+        if self.vectorstore is None:
+            raise ValueError(f"{type(self).__name__} vectorstore is not initialized")
+
+        filter_callable: Optional[Callable[[Document], bool]] = None
+        if filter is not None:
+            filter_callable = lambda doc: all(doc.metadata.get(k) == v for k, v in filter.items())
+
+        return self.vectorstore.similarity_search(query=query, k=k, filter=filter_callable)
 
 
 class FAISSStore(BaseVectorStore):
     def __init__(self, embeddings: Embeddings) -> None:
+        super().__init__()
         self.embeddings = embeddings
-        self.vectorstore: Optional[FAISS] = None
 
-    def add_documents(self, docs: list[Document]) -> None:
-        self.vectorstore = FAISS.from_documents(docs, self.embeddings)
-
-    def similarity_search(self, query: str, k: int = 5, filter: Optional[dict] = None) -> list[Document]:
-        if not self.vectorstore:
-            raise ValueError("FAISS vectorstore is not initialized")
-        return self.vectorstore.similarity_search(query, k=k, filter=filter)
+    def add_documents(self, documents: List[Document]) -> None:
+        self.vectorstore = FAISS.from_documents(documents, self.embeddings)
 
 
 class InMemoryStore(BaseVectorStore):
     def __init__(self, embeddings: Embeddings) -> None:
+        super().__init__()
         self.embeddings = embeddings
-        self.vectorstore: Optional[InMemoryVectorStore] = None
 
-    def add_documents(self, docs: list[Document]) -> None:
-        self.vectorstore = InMemoryVectorStore.from_documents(docs, self.embeddings)
-
-    def similarity_search(self, query: str, k: int = 5, filter: Optional[dict] = None) -> list[Document]:
-        if not self.vectorstore:
-            raise ValueError("InMemory vectorstore is not initialized")
-        return self.vectorstore.similarity_search(query, k=k, filter=filter)
+    def add_documents(self, documents: List[Document]) -> None:
+        self.vectorstore = InMemoryVectorStore.from_documents(documents, self.embeddings)

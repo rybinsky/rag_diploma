@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from typing import List
 
 from langchain_core.embeddings import Embeddings
 from openai import OpenAI, APITimeoutError
@@ -12,11 +13,11 @@ logging.getLogger("openai").setLevel(logging.WARNING)
 
 class BaseEmbeddings(Embeddings, ABC):
     @abstractmethod
-    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+    def embed_documents(self, texts: List[str]) -> List[List[float]]:
         pass
 
     @abstractmethod
-    def embed_query(self, text: str) -> list[float]:
+    def embed_query(self, text: str) -> List[float]:
         pass
 
 
@@ -27,7 +28,7 @@ class OpenAIEmbeddings(BaseEmbeddings):
         self.model_name = model_name
         self.timeout_sec = timeout_sec
 
-    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+    def embed_documents(self, texts: List[str]) -> List[List[float]]:
         try:
             response = self.client.embeddings.create(
                 model=self.model_name,
@@ -41,5 +42,5 @@ class OpenAIEmbeddings(BaseEmbeddings):
             logger.error(f"Ошибка при запросе к API: {e}", exc_info=True)
             return []
 
-    def embed_query(self, text: str) -> list[float]:
+    def embed_query(self, text: str) -> List[float]:
         return self.embed_documents([text])[0]

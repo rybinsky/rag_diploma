@@ -1,8 +1,9 @@
-from abc import ABC, abstractmethod
-from typing import Any
 import logging
+from typing import Optional
 
-from openai import APITimeoutError, OpenAI
+from openai import OpenAI, APITimeoutError
+from langchain_core.language_models import LLM
+from pydantic import Field
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -11,56 +12,44 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.getLogger("openai").setLevel(logging.WARNING)
 
 
-class BaseLLMProvider(ABC):
+class LangChainOpenAILLM(LLM):
+    model_name: str = Field(...)
+    base_url: str = Field(...)
+    api_key: str = Field(...)
+    timeout_sec: int = Field(...)
+    reasoning: bool = Field(False)
 
-    def __init__(self, **kwargs) -> None:
-        self.model = self._initialize(**kwargs)
-    
-    @abstractmethod
-    def _initialize(self, **kwargs) -> Any:
-        pass
-    
-    @abstractmethod
-    def invoke(self, prompt: str, **generation_params) -> str:
-        pass
-    
+    client: Optional[OpenAI] = None
 
-class OpenAILLMProvider(ABC):
+    def model_post_init(self, __context) -> None:
+        # Создаём клиент только после pydantic-инициализации
+        self.client = OpenAI(base_url=self.base_url, api_key=self.api_key)
 
-    def __init__(self, *, model_name: str, base_url: str, api_key: str, timeout_sec: int, reasoning: bool) -> None:
-        self.model_name = model_name
-        self.timeout_sec = timeout_sec
-        self.reasoning = reasoning
-        self.model = self._initialize(base_url, api_key)
-    
-    @abstractmethod
-    def _initialize(self, base_url: str, api_key: str) -> OpenAI:
-        model = OpenAI(base_url=base_url, api_key=api_key)
-        return model
-    
-    @abstractmethod
-    def invoke(self, prompt: str, **params) -> str | None:
-        content_messages = [
-            {"type": "text", "text": prompt},
-        ]
+    def _call(self, prompt: str, **kwargs) -> str:
         request_params = {
             "model": self.model_name,
             "messages": [
                 {"role": "system", "content": ""},
-                {"role": "user", "content": content_messages},
+                {"role": "user", "content": [{"type": "text", "text": prompt}]},
             ],
-            **params,
-            "extra_body": {"chat_template_kwargs": {"enable_thinking": self.reasoning}},
+            "extra_body": {
+                "chat_template_kwargs": {"enable_thinking": self.reasoning}
+            },
+            **kwargs
         }
+
         try:
-            response = self.model.chat.completions.create(**request_params)
-            return response.choices[0].message.content
+            response = self.client.chat.completions.create(**request_params)
+            return response.choices[0].message.content or ""
+
         except APITimeoutError:
-            logging.error(f"Тайм-аут запроса после {self.timeout_sec} секунд.")
-            return None
+            logger.error(f"Тайм-аут запроса после {self.timeout_sec} секунд.")
+            return ""
+
         except Exception as e:
-            logging.error(f"Ошибка при запросе к API: {e}", exc_info=True)
-            return None
-    
-    
-    
+            logger.error(f"Ошибка при запросе к API: {e}", exc_info=True)
+            return ""
+
+    @property
+    def _llm_type(self) -> str:
+        return "custom_openai_like"

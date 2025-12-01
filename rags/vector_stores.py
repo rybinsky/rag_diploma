@@ -1,9 +1,9 @@
 from abc import ABC, abstractmethod
 from typing import Any, Callable, Dict, List, Optional, Union
-from langchain_core.documents import Document
 
-from langchain_core.embeddings import Embeddings
 from langchain_community.vectorstores.faiss import FAISS
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
 from langchain_core.vectorstores import InMemoryVectorStore
 
 
@@ -23,9 +23,13 @@ class BaseVectorStore(ABC):
 
         filter_callable: Optional[Callable[[Document], bool]] = None
         if filter is not None:
-            filter_callable = lambda doc: all(doc.metadata.get(k) == v for k, v in filter.items())
+            filter_callable = lambda doc: all(
+                doc.metadata.get(k) == v for k, v in filter.items()
+            )
 
-        return self.vectorstore.similarity_search(query=query, k=k, filter=filter_callable)
+        return self.vectorstore.similarity_search(
+            query=query, k=k, filter=filter_callable
+        )
 
 
 class FAISSStore(BaseVectorStore):
@@ -43,4 +47,6 @@ class InMemoryStore(BaseVectorStore):
         self.embeddings = embeddings
 
     def add_documents(self, documents: List[Document]) -> None:
-        self.vectorstore = InMemoryVectorStore.from_documents(documents, self.embeddings)
+        self.vectorstore = InMemoryVectorStore.from_documents(
+            documents, self.embeddings
+        )

@@ -1,5 +1,1 @@
-defaults:
-  - _self_
-  - embeddings: openai_client
-
 _target_: rags.InMemoryStore

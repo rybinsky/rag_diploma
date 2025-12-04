@@ -4,7 +4,7 @@ from typing import Any, Callable, Dict, List, Optional, Union
 from langchain_community.vectorstores.faiss import FAISS
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
-from langchain_core.vectorstores import InMemoryVectorStore
+from langchain_core.vectorstores import InMemoryVectorStore, VectorStoreRetriever
 
 
 class BaseVectorStore(ABC):
@@ -14,6 +14,9 @@ class BaseVectorStore(ABC):
     @abstractmethod
     def add_documents(self, documents: List[Document]) -> None:
         pass
+
+    def as_retriever(self, **kwargs) -> VectorStoreRetriever:
+        return self.vectorstore.as_retriever(**kwargs)
 
     def similarity_search(
         self, query: str, k: int = 5, filter: Optional[Dict[str, Any]] = None

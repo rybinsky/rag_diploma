@@ -8,8 +8,8 @@ NAMESPACE="llm-ucp"
 LLM_PORT=8765
 EMBED_PORT=8865
 
-kubectl port-forward $LLM_POD -n $NAMESPACE $LLM_PORT:$LLM_PORT_POD &
-LLM_PID=$!
+# kubectl port-forward $LLM_POD -n $NAMESPACE $LLM_PORT:$LLM_PORT_POD &
+# LLM_PID=$!
 
 kubectl port-forward $EMBED_POD -n $NAMESPACE $EMBED_PORT:$EMBED_PORT_POD &
 EMBED_PID=$!
@@ -29,7 +29,7 @@ wait_for_port() {
   exit 1
 }
 
-wait_for_port $LLM_PORT
+# wait_for_port $LLM_PORT
 wait_for_port $EMBED_PORT
 
 python3 main.py

@@ -9,9 +9,7 @@ from langchain_core.documents import Document
 
 from .embeddings import BaseEmbeddings
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("dataset")
 
 
@@ -80,9 +78,7 @@ class WikiMultihopQADataset(BaseDataset):
             )
         return samples
 
-    def prepare_dataset(
-        self, embedds_path: str, embeddings: BaseEmbeddings
-    ) -> List[Document]:
+    def prepare_dataset(self, embedds_path: str, embeddings: BaseEmbeddings) -> List[Document]:
         """Prepare dataset into List[Documents] with the necessary meta."""
         if os.path.exists(embedds_path):
             logger.info(f"Dataset '{self.path}' already embedded into '{embedds_path}'")

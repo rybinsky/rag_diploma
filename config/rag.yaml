@@ -3,4 +3,5 @@ defaults:
   - llm: openai_client
   - vector_store: in_memory
   - embeddings: openai_client
+  - dataset: mirage
 

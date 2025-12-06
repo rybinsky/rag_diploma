@@ -71,6 +71,7 @@ class WikiMultihopQADataset(BaseDataset):
 
             samples.append(
                 {
+                    "id": row["_id"],
                     "question": row["question"],
                     "ground_truth": row["answer"],
                     "contexts": ctx_list,

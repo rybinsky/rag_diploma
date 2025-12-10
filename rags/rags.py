@@ -6,11 +6,9 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
 from .datasets import BaseDataset
-from .embeddings import BaseEmbeddings
 from .llm import LangChainOpenAILLM
 from .prompts import DEFAULT_TMPLT
 from .retrievers import HybridRetriever
-from .vector_stores import BaseVectorStore
 
 
 def format_docs(relevant_docs: List[Document]) -> str:
@@ -30,12 +28,22 @@ class BaseRAG(ABC):
 class VanillaRAG(BaseRAG):
     def __init__(self, llm: LangChainOpenAILLM, retriever: HybridRetriever, dataset: BaseDataset) -> None:
         self.dataset = dataset
-        self.qa_chain = ChatPromptTemplate.from_template(DEFAULT_TMPLT) | retriever | llm | StrOutputParser()
+        self.retriever = retriever
+        self.qa_chain = ChatPromptTemplate.from_template(DEFAULT_TMPLT) | llm | StrOutputParser()
 
     def evaluate(self) -> List[Dict[str, Any]]:
         ragas_dataset = []
 
-        for query in self.dataset.queries:
-            pass
+        for query in self.dataset.questions_answers:
+            relevant_docs = self.retriever.invoke(query["question"])
+            response = self.qa_chain.invoke({"context": format_docs(relevant_docs), "query": query["question"]})
+            ragas_dataset.append(
+                {
+                    "user_input": query["question"],
+                    "retrieved_contexts": [rdoc.page_content for rdoc in relevant_docs],
+                    "response": response,
+                    "reference": query["answer"],
+                }
+            )
 
         return ragas_dataset

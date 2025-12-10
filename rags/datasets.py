@@ -17,7 +17,7 @@ class BaseDataset(ABC):
     def __init__(self, path: str) -> None:
         self.path = path
         self.data: Optional[pd.DataFrame] = None
-        self.queries: List[str] = []
+        self.questions_answers: List[Dict[str, str]] = []
 
     @abstractmethod
     def load(self) -> pd.DataFrame:
@@ -76,7 +76,7 @@ class WikiMultihopQADataset(BaseDataset):
         documents: List[Document] = []
 
         for sample in rag_samples:
-            self.queries.append(sample["question"])
+            self.questions_answers.append({"question": sample["question"], "answer": sample["ground_truth"]})
             for ctx in sample["contexts"]:
                 documents.append(
                     Document(page_content=ctx, meta={"id": sample["id"], "embedding": embeddings.embed_query(ctx)})

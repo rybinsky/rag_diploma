@@ -14,6 +14,11 @@ logger = logging.getLogger("dataset")
 
 
 class BaseDataset(ABC):
+    def __init__(self, path: str) -> None:
+        self.path = path
+        self.data: Optional[pd.DataFrame] = None
+        self.queries: List[str] = []
+
     @abstractmethod
     def load(self) -> pd.DataFrame:
         """Load dataset and return raw pandas DataFrame."""
@@ -32,37 +37,17 @@ class BaseDataset(ABC):
         pass
 
     @abstractmethod
-    def extract_documents(self, df: pd.DataFrame) -> List[str]:
-        """
-        Extract corpus documents for building a vector store.
-        """
-        pass
-
-    @abstractmethod
-    def embed(self, embedds_path: str) -> None:
-        """Embed dataset accordict to it's format."""
+    def prepare_dataset(self, embedds_path: str, embeddings: BaseEmbeddings) -> List[Document]:
+        """Prepare dataset into List[Documents] with the necessary meta."""
         pass
 
 
 class WikiMultihopQADataset(BaseDataset):
-    def __init__(self, path: str) -> None:
-        self.path = path
-        self.data: Optional[pd.DataFrame] = None
-
     def load(self) -> None:
         self.data = pd.read_parquet(self.path)
         logger.info(f"Data from '{self.path}' successfully loaded")
 
-    def extract_documents(self, df: pd.DataFrame) -> List[str]:
-        docs = []
-        for ctx_raw in df["context"]:
-            ctx = ast.literal_eval(ctx_raw)
-            for _, sentences in ctx:
-                content = " ".join(sentences)
-                docs.append(content)
-        return docs
-
-    def _to_rag_samples(self, df: pd.DataFrame) -> List[Dict[str, Any]]:
+    def _to_vector_store_samples(self, df: pd.DataFrame) -> List[Dict[str, Any]]:
         samples = []
         for _, row in df.iterrows():
             ctx_list = []
@@ -86,9 +71,15 @@ class WikiMultihopQADataset(BaseDataset):
             return
 
         # prepare for embedding
-        rag_samples = self._to_rag_samples(self.data)
+        rag_samples = self._to_vector_store_samples(self.data)
 
         documents: List[Document] = []
 
         for sample in rag_samples:
-            pass
+            self.queries.append(sample["question"])
+            for ctx in sample["contexts"]:
+                documents.append(
+                    Document(page_content=ctx, meta={"id": sample["id"], "embedding": embeddings.embed_query(ctx)})
+                )
+
+        return documents

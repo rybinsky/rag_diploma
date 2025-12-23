@@ -1,0 +1,143 @@
+[2025-12-23 14:54:08,521][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 14:55:44,398][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 14:56:17,361][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 14:56:59,902][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 14:57:16,979][embeddings][ERROR] - Ошибка при запросе к API: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 746 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/study/rags/embeddings.py", line 33, in embed_documents
+    response = self.client.embeddings.create(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/resources/embeddings.py", line 132, in create
+    return self._post(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1259, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1047, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 746 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+[2025-12-23 14:57:45,734][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 15:00:12,515][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 15:01:12,899][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 15:01:52,562][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 15:04:17,981][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 15:04:48,941][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 15:05:46,706][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 15:08:17,257][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 15:08:52,050][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 15:09:06,505][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 15:09:54,756][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 15:10:10,300][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 15:10:24,183][embeddings][ERROR] - Ошибка при запросе к API: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 746 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/study/rags/embeddings.py", line 33, in embed_documents
+    response = self.client.embeddings.create(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/resources/embeddings.py", line 132, in create
+    return self._post(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1259, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1047, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 746 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+[2025-12-23 16:12:11,435][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 16:12:26,686][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:12:26,727][embeddings][ERROR] - Ошибка при запросе к API: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 514 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/study/rags/embeddings.py", line 76, in embed_documents
+    response = self.client.embeddings.create(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/resources/embeddings.py", line 132, in create
+    return self._post(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1259, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1047, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 514 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+[2025-12-23 16:12:29,917][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:12:29,955][embeddings][ERROR] - Ошибка при запросе к API: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 514 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/study/rags/embeddings.py", line 76, in embed_documents
+    response = self.client.embeddings.create(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/resources/embeddings.py", line 132, in create
+    return self._post(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1259, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1047, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 514 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+[2025-12-23 16:12:31,407][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:12:31,443][embeddings][ERROR] - Ошибка при запросе к API: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 514 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/study/rags/embeddings.py", line 76, in embed_documents
+    response = self.client.embeddings.create(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/resources/embeddings.py", line 132, in create
+    return self._post(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1259, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1047, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 514 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+[2025-12-23 16:12:31,555][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:12:31,598][embeddings][ERROR] - Ошибка при запросе к API: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 514 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/study/rags/embeddings.py", line 76, in embed_documents
+    response = self.client.embeddings.create(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/resources/embeddings.py", line 132, in create
+    return self._post(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1259, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1047, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 514 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+[2025-12-23 16:12:35,096][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:12:35,127][embeddings][ERROR] - Ошибка при запросе к API: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 514 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/study/rags/embeddings.py", line 76, in embed_documents
+    response = self.client.embeddings.create(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/resources/embeddings.py", line 132, in create
+    return self._post(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1259, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1047, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': "This model's maximum context length is 512 tokens. However, your request has 514 input tokens. Please reduce the length of the input messages.", 'type': 'BadRequestError', 'param': None, 'code': 400}}
+[2025-12-23 16:14:55,327][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 16:15:09,002][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:09,267][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:09,547][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:12,654][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:13,600][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:14,037][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:14,179][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:17,370][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:17,636][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:17,811][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:19,256][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:23,035][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:23,082][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:25,154][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:25,710][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:26,496][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:26,876][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:28,759][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:30,353][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:30,744][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:31,730][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:15:52,916][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/train.parquet' successfully loaded
+[2025-12-23 16:16:07,183][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:16:07,753][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:16:10,546][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:16:11,932][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:16:12,085][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:16:46,807][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/dev.parquet' successfully loaded
+[2025-12-23 16:16:49,720][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:16:51,370][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:16:53,985][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:17:27,624][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/dev.parquet' successfully loaded
+[2025-12-23 16:17:28,954][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:18:50,433][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl'
+[2025-12-23 16:19:11,133][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/dev.parquet' successfully loaded
+[2025-12-23 16:19:12,255][embeddings][INFO] - BGE: текст разбит на 3 чанков
+[2025-12-23 16:19:12,428][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:20:32,731][dataset][INFO] - Data from 'datasets/2WikiMultihopQA/dev.parquet' successfully loaded
+[2025-12-23 16:20:33,989][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:20:34,180][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:20:35,205][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:20:35,438][embeddings][INFO] - BGE: текст разбит на 2 чанков
+[2025-12-23 16:20:36,327][embeddings][INFO] - BGE: текст разбит на 2 чанков

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 LLM_POD="qwen3-8b-7494dbcc87-g4mw2"
-EMBED_POD="baai-bge-base-en-v1-5-f9db4967b-bkxlf"
+EMBED_POD="baai-bge-base-en-v1-5-f9db4967b-l2kl5"
 LLM_PORT_POD=8000
 EMBED_PORT_POD=8000
 NAMESPACE="llm-ucp"

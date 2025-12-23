@@ -1,3 +1,4 @@
+from .datasets import BaseDataset, WikiMultihopQADataset
 from .dummy_data import documents, uuids
 from .embeddings import BaseEmbeddings, OpenAIEmbeddings
 from .llm import LangChainOpenAILLM

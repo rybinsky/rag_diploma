@@ -4,8 +4,10 @@ import os
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
 
+import joblib
 import pandas as pd
 from langchain_core.documents import Document
+from tqdm import tqdm
 
 from .embeddings import BaseEmbeddings
 
@@ -14,72 +16,75 @@ logger = logging.getLogger("dataset")
 
 
 class BaseDataset(ABC):
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str, embeddings_path: str) -> None:
         self.path = path
-        self.data: Optional[pd.DataFrame] = None
+        self.embeddings_path = embeddings_path
         self.questions_answers: List[Dict[str, str]] = []
 
     @abstractmethod
-    def load(self) -> pd.DataFrame:
+    def _load(self) -> pd.DataFrame:
         """Load dataset and return raw pandas DataFrame."""
         pass
 
     @abstractmethod
-    def to_rag_samples(self, df: pd.DataFrame) -> List[Dict[str, Any]]:
+    def _to_vector_store_samples(self, df: pd.DataFrame) -> List[Dict[str, Any]]:
         """
         Convert raw dataset into standard RAG format:
         {
-            "question": str,
-            "ground_truth": str,
-            "contexts": List[str]  # list of document texts
-        }
+                    "id": int,
+                    "question": str,
+                    "ground_truth": str,
+                    "contexts": list[str],
+                }
         """
         pass
 
     @abstractmethod
-    def prepare_dataset(self, embedds_path: str, embeddings: BaseEmbeddings) -> List[Document]:
+    def prepare(self, embedds_path: str, embeddings: BaseEmbeddings) -> List[Document]:
         """Prepare dataset into List[Documents] with the necessary meta."""
         pass
 
 
 class WikiMultihopQADataset(BaseDataset):
-    def load(self) -> None:
-        self.data = pd.read_parquet(self.path)
+    def _load(self) -> None:
+        data = pd.read_parquet(self.path)
         logger.info(f"Data from '{self.path}' successfully loaded")
+        return data
 
     def _to_vector_store_samples(self, df: pd.DataFrame) -> List[Dict[str, Any]]:
         samples = []
-        for _, row in df.iterrows():
-            ctx_list = []
-            for _, sentences in ast.literal_eval(row["context"]):
-                ctx_list.append(" ".join(sentences))
 
+        for row in tqdm(df.itertuples(index=False), total=len(df), desc="Подготовка RAG-сэмплов", ncols=100):
+            contexts = [" ".join(sentences) for _, sentences in ast.literal_eval(row.context)]
             samples.append(
                 {
-                    "id": row["_id"],
-                    "question": row["question"],
-                    "ground_truth": row["answer"],
-                    "contexts": ctx_list,
+                    "id": row[0],
+                    "question": row.question,
+                    "ground_truth": row.answer,
+                    "contexts": contexts,
                 }
             )
+
         return samples
 
-    def prepare_dataset(self, embedds_path: str, embeddings: BaseEmbeddings) -> List[Document]:
+    def prepare(self, embedds_path: str, embeddings: BaseEmbeddings) -> List[Document]:
         """Prepare dataset into List[Documents] with the necessary meta."""
         if os.path.exists(embedds_path):
             logger.info(f"Dataset '{self.path}' already embedded into '{embedds_path}'")
-            return
+            documents = joblib.load(embedds_path)
+            return documents
 
         # prepare for embedding
-        rag_samples = self._to_vector_store_samples(self.data)
+        data = self._load()
+        rag_samples = self._to_vector_store_samples(data)
 
         documents: List[Document] = []
 
-        for sample in rag_samples:
+        for sample in tqdm(rag_samples):
             self.questions_answers.append({"question": sample["question"], "answer": sample["ground_truth"]})
             for ctx in sample["contexts"]:
                 documents.append(
-                    Document(page_content=ctx, meta={"id": sample["id"], "embedding": embeddings.embed_query(ctx)})
+                    Document(page_content=ctx, metadata={"id": sample["id"], "embedding": embeddings.embed_query(ctx)})
                 )
-
+        joblib.dump(documents, embedds_path)
         return documents

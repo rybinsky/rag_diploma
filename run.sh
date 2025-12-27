@@ -1,6 +1,6 @@
 #!/bin/bash
 
-LLM_POD="qwen3-8b-7494dbcc87-g4mw2"
+LLM_POD="qwen3vl-30b-vllm-h100-678bbc494c-6f2xm"
 EMBED_POD="baai-bge-base-en-v1-5-f9db4967b-l2kl5"
 LLM_PORT_POD=8000
 EMBED_PORT_POD=8000
@@ -8,8 +8,8 @@ NAMESPACE="llm-ucp"
 LLM_PORT=8765
 EMBED_PORT=8865
 
-# kubectl port-forward $LLM_POD -n $NAMESPACE $LLM_PORT:$LLM_PORT_POD &
-# LLM_PID=$!
+kubectl port-forward $LLM_POD -n $NAMESPACE $LLM_PORT:$LLM_PORT_POD &
+LLM_PID=$!
 
 kubectl port-forward $EMBED_POD -n $NAMESPACE $EMBED_PORT:$EMBED_PORT_POD &
 EMBED_PID=$!

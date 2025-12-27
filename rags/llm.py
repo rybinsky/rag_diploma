@@ -1,10 +1,9 @@
 import logging
 from typing import Optional
 
-from openai import OpenAI, APITimeoutError
 from langchain_core.language_models import LLM
+from openai import APITimeoutError, OpenAI
 from pydantic import Field
-
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("llm_provider")
@@ -24,17 +23,16 @@ class LangChainOpenAILLM(LLM):
     def model_post_init(self, __context) -> None:
         self.client = OpenAI(base_url=self.base_url, api_key=self.api_key)
 
-    def _call(self, prompt: str, **kwargs) -> str:
+    def _call(self, prompt: str, *args, **kwargs) -> str:
         request_params = {
             "model": self.model_name,
             "messages": [
                 {"role": "system", "content": ""},
                 {"role": "user", "content": [{"type": "text", "text": prompt}]},
             ],
-            "extra_body": {
-                "chat_template_kwargs": {"enable_thinking": self.reasoning}
-            },
-            **kwargs
+            "extra_body": {"chat_template_kwargs": {"enable_thinking": self.reasoning}},
+            "temperature": 0.0,
+            **kwargs,
         }
 
         try:

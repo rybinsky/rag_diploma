@@ -15,11 +15,17 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(level
 logger = logging.getLogger("dataset")
 
 
+def sanitize_text(text: str) -> str:
+    return text.encode("utf-8", errors="ignore").decode("utf-8", errors="ignore")
+
+
 class BaseDataset(ABC):
-    def __init__(self, path: str, embeddings_path: str) -> None:
+    def __init__(self, embeds_path: str, qa_path: str, path: str) -> None:
         self.path = path
-        self.embeddings_path = embeddings_path
-        self.questions_answers: List[Dict[str, str]] = []
+        self.embeds_path = embeds_path
+        self.qa_path = qa_path
+        self.documents: Optional[List[Document]] = None
+        self.questions_answers: Optional[List[Dict[str, Any]]] = None
 
     @abstractmethod
     def _load(self) -> pd.DataFrame:
@@ -47,7 +53,7 @@ class BaseDataset(ABC):
 
 class WikiMultihopQADataset(BaseDataset):
     def _load(self) -> None:
-        data = pd.read_parquet(self.path)
+        data = pd.read_parquet(self.path).head(n=250)
         logger.info(f"Data from '{self.path}' successfully loaded")
         return data
 
@@ -67,24 +73,42 @@ class WikiMultihopQADataset(BaseDataset):
 
         return samples
 
-    def prepare(self, embedds_path: str, embeddings: BaseEmbeddings) -> List[Document]:
+    def prepare(self, embeddings: BaseEmbeddings) -> None:
         """Prepare dataset into List[Documents] with the necessary meta."""
-        if os.path.exists(embedds_path):
-            logger.info(f"Dataset '{self.path}' already embedded into '{embedds_path}'")
-            documents = joblib.load(embedds_path)
-            return documents
+        if os.path.exists(self.embeds_path) and os.path.exists(self.qa_path):
+            documents = joblib.load(self.embeds_path)
+            questions_answers = joblib.load(self.qa_path)
+            self.documents = documents
+            self.questions_answers = questions_answers
+            logger.info(f"Dataset '{self.path}' already embedded into '{self.embeds_path}' and QA in '{self.qa_path}'")
+            return
 
         # prepare for embedding
         data = self._load()
+        logger.info(f"Total rows in data: {len(data)}")
         rag_samples = self._to_vector_store_samples(data)
 
         documents: List[Document] = []
+        questions_answers: List[Dict[str, Any]] = []
 
         for sample in tqdm(rag_samples):
-            self.questions_answers.append({"question": sample["question"], "answer": sample["ground_truth"]})
+            contexts_embeddings = []
             for ctx in sample["contexts"]:
-                documents.append(
-                    Document(page_content=ctx, metadata={"id": sample["id"], "embedding": embeddings.embed_query(ctx)})
+                ctx = sanitize_text(ctx)
+                embed = embeddings.embed_query(ctx)
+                if embed:
+                    contexts_embeddings.append(embed)
+
+            if len(contexts_embeddings) == len(sample["contexts"]):
+                questions_answers.append(
+                    {"question": sample["question"], "answer": sample["ground_truth"], "id": sample["id"]}
                 )
-        joblib.dump(documents, embedds_path)
-        return documents
+                for ctx, embed in zip(sample["contexts"], contexts_embeddings):
+                    ctx = sanitize_text(ctx)
+                    documents.append(Document(page_content=ctx, metadata={"id": sample["id"], "embedding": embed}))
+        logger.info(f"Total questions with context found and embedded: {len(questions_answers)}")
+
+        joblib.dump(documents, self.embeds_path)
+        joblib.dump(questions_answers, self.qa_path)
+        self.documents = documents
+        self.questions_answers = questions_answers

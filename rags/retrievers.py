@@ -1,11 +1,15 @@
+import re
 from typing import Any, Callable, Dict, List, Optional
 
 import numpy as np
 from langchain_core.documents import Document
-from langchain_core.retrievers import BaseRetriever
 from rank_bm25 import BM25Okapi
 
 from .vector_stores import BaseVectorStore
+
+
+def normalize_text(text: str) -> str:
+    return re.sub(r"\s+", " ", text.strip().lower())
 
 
 def mmr_reranker(docs: List[Document], query: str, lambda_param: float = 0.5) -> List[Document]:
@@ -45,7 +49,7 @@ def mmr_reranker(docs: List[Document], query: str, lambda_param: float = 0.5) ->
     return [docs[i] for i in selected]
 
 
-class HybridRetriever(BaseRetriever):
+class HybridRetriever:
     def __init__(
         self,
         *,
@@ -56,12 +60,10 @@ class HybridRetriever(BaseRetriever):
         sparse_weight: float = 15.1,
         reranker: Optional[Callable[[List[Document], str], List[Document]]] = None,
         parent_mapping: Optional[Dict[str, Document]] = None,
-        filter: Optional[Dict[str, Any]] = None,
     ) -> None:
         super().__init__()
         self.vector_store = vector_store
         self.k = k
-        self.filter = filter
         self.dense_weight = dense_weight
         self.sparse_weight = sparse_weight
         self.reranker = reranker
@@ -77,17 +79,31 @@ class HybridRetriever(BaseRetriever):
             self.bm25_enabled = False
 
     # -------- REQUIRED METHOD FOR LANGCHAIN --------
-    def _get_relevant_documents(self, query: str) -> List[Document]:
+    def _get_relevant_documents(self, query: str, **kwargs) -> List[Document]:
         combined: Dict[str, Dict[str, Any]] = {}
+
+        filter_ = kwargs.get("filter")
 
         # ---------- DENSE SEARCH ----------
         if self.vector_store:
-            dense_docs = self.vector_store.similarity_search(query=query, k=self.k, filter=self.filter)
+            dense_docs = self.vector_store.similarity_search(
+                query=query,
+                k=self.k * 2,
+                **kwargs,
+            )
             for rank, doc in enumerate(dense_docs):
-                doc_id = doc.metadata.get("id", doc.page_content)
+                if filter_:
+                    if not all(doc.metadata.get(k) == v for k, v in filter_.items()):
+                        continue
+
+                text_key = normalize_text(doc.page_content)
                 score = (self.k - rank) / self.k
-                combined.setdefault(doc_id, {"score": 0.0, "doc": doc})
-                combined[doc_id]["score"] += score * self.dense_weight
+
+                combined.setdefault(
+                    text_key,
+                    {"score": 0.0, "doc": doc},
+                )
+                combined[text_key]["score"] += score * self.dense_weight
 
         # ---------- SPARSE BM25 SEARCH ----------
         if self.bm25_enabled:
@@ -97,49 +113,31 @@ class HybridRetriever(BaseRetriever):
             for idx in top_idx:
                 doc: Document = self.bm25_docs[idx]
 
-                if self.filter:
-                    if not all(doc.metadata.get(k) == v for k, v in self.filter.items()):
+                if filter_:
+                    if not all(doc.metadata.get(k) == v for k, v in filter_.items()):
                         continue
 
-                doc_id = doc.metadata.get("id", doc.page_content)
-                combined.setdefault(doc_id, {"score": 0.0, "doc": doc})
-                combined[doc_id]["score"] += scores[idx] * self.sparse_weight
+                text_key = normalize_text(doc.page_content)
+
+                combined.setdefault(
+                    text_key,
+                    {"score": 0.0, "doc": doc},
+                )
+                combined[text_key]["score"] += scores[idx] * self.sparse_weight
 
         # ---------- SORT ----------
-        docs = sorted(combined.values(), key=lambda x: x["score"], reverse=True)
+        docs = sorted(
+            combined.values(),
+            key=lambda x: x["score"],
+            reverse=True,
+        )
         docs = [item["doc"] for item in docs[: self.k]]
 
         # ---------- RERANK ----------
-        if self.reranker:
+        if self.reranker and len(docs) > 1:
             docs = self.reranker(docs, query)
 
-        # ---------- PARENT RESTORE ----------
-        if self.parent_mapping:
-            parent_docs = []
-            seen = set()
-            for doc in docs:
-                parent = self.parent_mapping.get(doc.metadata.get("id"))
-                if parent and parent.metadata.get("id") not in seen:
-                    parent_docs.append(parent)
-                    seen.add(parent.metadata["id"])
-            docs = parent_docs
-
-        # ---------- DEDUP ----------
-        seen_ids = set()
-        seen_texts = set()
-        unique_docs = []
-        for doc in docs:
-            doc_id = doc.metadata.get("id")
-            if doc_id and doc_id in seen_ids:
-                continue
-            if doc.page_content in seen_texts:
-                continue
-            unique_docs.append(doc)
-            if doc_id:
-                seen_ids.add(doc_id)
-            seen_texts.add(doc.page_content)
-
-        return unique_docs
+        return docs[: self.k]
 
     # -------- REQUIRED ASYNC VERSION --------
     async def _aget_relevant_documents(self, query: str) -> List[Document]:

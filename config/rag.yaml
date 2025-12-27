@@ -1,7 +1,7 @@
 defaults:
   - _self_
   - llm: openai_client
-  - vector_store: in_memory
+  - vector_store: faiss
   - embeddings: openai_client
   - dataset: wikimultihop
 

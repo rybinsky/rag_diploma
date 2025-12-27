@@ -6,6 +6,7 @@ from langchain.tools import tool
 from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
+from tqdm import tqdm
 
 from .datasets import BaseDataset
 from .llm import LangChainOpenAILLM
@@ -36,8 +37,8 @@ class VanillaRAG(BaseRAG):
     def evaluate(self) -> List[Dict[str, Any]]:
         ragas_dataset = []
 
-        for query in self.dataset.questions_answers:
-            relevant_docs = self.retriever.invoke(query["question"])
+        for query in tqdm(self.dataset.questions_answers[:15], desc="Валидация VanillaRAG", ncols=100):
+            relevant_docs = self.retriever._get_relevant_documents(query["question"], filter={"id": query["id"]})
             response = self.qa_chain.invoke({"context": format_docs(relevant_docs), "query": query["question"]})
             ragas_dataset.append(
                 {

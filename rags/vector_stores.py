@@ -41,11 +41,10 @@ class FAISSStore(BaseVectorStore):
         self.embeddings = embeddings
 
     def add_documents(self, documents: List[Document]) -> None:
-        # self.vectorstore = FAISS.from_documents(documents, self.embeddings)
         texts = [doc.page_content for doc in documents]
         embeddings_list = [doc.metadata["embedding"] for doc in documents]
         metadatas = [doc.metadata for doc in documents]
-        ids = [str(i) for i in range(len(documents))]  # уникальные id для FAISS
+        ids = [str(i) for i in range(len(documents))]
 
         self.vectorstore = FAISS.from_embeddings(
             text_embeddings=list(zip(texts, embeddings_list)), embedding=self.embeddings, metadatas=metadatas, ids=ids

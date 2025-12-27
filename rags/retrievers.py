@@ -92,7 +92,7 @@ class HybridRetriever:
                 fetch_k=self.k * 100,
                 **kwargs,
             )
-            print("sonvs", len(dense_docs))
+
             for rank, doc in enumerate(dense_docs):
                 if filter_:
                     if not all(doc.metadata.get(k) == v for k, v in filter_.items()):

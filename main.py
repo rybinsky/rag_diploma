@@ -58,31 +58,36 @@ def main(cfg: DictConfig) -> None:
 def evaluate(cfg: DictConfig) -> None:
     if cfg.rag == "vanilla":
         logger.info(f"Starting evaluating {cfg.rag} rag")
+
         logger.info(f"Instantiating dataset from {cfg.dataset.path}")
         dataset: BaseDataset = instantiate(cfg.dataset)
         logger.info("Dataset instantiated")
-        logger.info("Instantiating embeddings")
+
         embeddings: BaseEmbeddings = instantiate(cfg.embeddings)
         logger.info("Embeddings instantiated")
+
         logger.info("Preparing dataset")
         dataset.prepare(embeddings)
         logger.info("Dataset prepared")
+
         vector_store: BaseVectorStore = instantiate(cfg.vector_store, embeddings=embeddings)
         logger.info("Vector store initialized")
+
         vector_store.add_documents(dataset.documents)
         logger.info("Context embeddings are in the vector store")
-        logger.info("Instantiating LLM")
+
         llm: LangChainOpenAILLM = instantiate(cfg.llm)
         logger.info("LLM instantiated")
-        logger.info("Instantiating retriever")
+
         retriever = HybridRetriever(
             vector_store=vector_store,
             k=5,
         )
         logger.info("Retriever instantiated")
-        logger.info("Instantiating VanillaRAG")
+
         rag = VanillaRAG(llm=llm, retriever=retriever, dataset=dataset)
         logger.info("VanillaRAG instantiated")
+
         results = rag.evaluate()
 
         evaluation_dataset = EvaluationDataset.from_list(results)
@@ -96,11 +101,6 @@ def evaluate(cfg: DictConfig) -> None:
         print(result)
     else:
         raise ValueError(f"Unimplemented or incorrect method: {cfg.name}, please check it")
-        # загрузить датасет
-        # загрузить его эмбеддинги, и если их нет - заэмбедить
-        # создать embeddings, vector_store
-        # создать ретривер и сам раг
-        # валидация рага
 
 
 if __name__ == "__main__":

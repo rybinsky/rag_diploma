@@ -9,10 +9,11 @@ import pandas as pd
 from langchain_core.documents import Document
 from tqdm import tqdm
 
+from rags.utils import setup_logging
+
 from .embeddings import BaseEmbeddings
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-logger = logging.getLogger("dataset")
+logger = setup_logging("datasets")
 
 
 def sanitize_text(text: str) -> str:
@@ -53,7 +54,7 @@ class BaseDataset(ABC):
 
 class WikiMultihopQADataset(BaseDataset):
     def _load(self) -> None:
-        data = pd.read_parquet(self.path).head(n=250)
+        data = pd.read_parquet(self.path)
         logger.info(f"Data from '{self.path}' successfully loaded")
         return data
 

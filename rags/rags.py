@@ -8,10 +8,14 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from tqdm import tqdm
 
+from rags.utils import setup_logging
+
 from .datasets import BaseDataset
 from .llm import LangChainOpenAILLM
 from .prompts import DEFAULT_TMPLT
 from .retrievers import HybridRetriever
+
+logger = setup_logging("rags")
 
 
 def format_docs(relevant_docs: List[Document]) -> str:
@@ -37,7 +41,7 @@ class VanillaRAG(BaseRAG):
     def evaluate(self) -> List[Dict[str, Any]]:
         ragas_dataset = []
 
-        for query in tqdm(self.dataset.questions_answers[:15], desc="Валидация VanillaRAG", ncols=100):
+        for query in tqdm(self.dataset.questions_answers, desc="Валидация VanillaRAG", ncols=100):
             relevant_docs = self.retriever._get_relevant_documents(query["question"], filter={"id": query["id"]})
             response = self.qa_chain.invoke({"context": format_docs(relevant_docs), "query": query["question"]})
             ragas_dataset.append(

@@ -5,4 +5,5 @@ from .llm import LangChainOpenAILLM
 from .rags import VanillaRAG
 from .retrievers import HybridRetriever, mmr_reranker
 from .text_splitters import NoOpTextSplitter
+from .utils import setup_logging
 from .vector_stores import BaseVectorStore, FAISSStore, InMemoryStore

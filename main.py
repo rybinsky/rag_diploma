@@ -1,10 +1,11 @@
 import hydra
+import joblib
 from hydra.utils import instantiate
 from omegaconf import DictConfig
 from ragas import EvaluationDataset
 from ragas import evaluate as evaluate_rag
 from ragas.llms import LangchainLLMWrapper
-from ragas.metrics import FactualCorrectness, Faithfulness, LLMContextRecall
+from ragas.metrics import AnswerRelevancy, ContextPrecision, FactualCorrectness, Faithfulness, LLMContextRecall
 
 from rags import (
     BaseDataset,
@@ -16,9 +17,9 @@ from rags import (
     documents,
     mmr_reranker,
 )
-from utils import setup_logging
+from rags.utils import setup_logging
 
-logger = setup_logging()
+logger = setup_logging("main")
 
 
 @hydra.main(config_path="config", config_name="rag", version_base="1.1")
@@ -82,6 +83,7 @@ def evaluate(cfg: DictConfig) -> None:
         retriever = HybridRetriever(
             vector_store=vector_store,
             k=5,
+            reranker=mmr_reranker,
         )
         logger.info("Retriever instantiated")
 
@@ -95,10 +97,17 @@ def evaluate(cfg: DictConfig) -> None:
 
         result = evaluate_rag(
             dataset=evaluation_dataset,
-            metrics=[LLMContextRecall(), Faithfulness(), FactualCorrectness()],
+            metrics=[
+                LLMContextRecall(),  # нашли ли нужное
+                ContextPrecision(),  # нет ли мусора
+                AnswerRelevancy(),  # отвечает ли на вопрос
+                Faithfulness(),  # без галлюцинаций
+                FactualCorrectness(),  # совпадает ли с GT
+            ],
             llm=evaluator_llm,
         )
-        print(result)
+        logger.info(result)
+        joblib.dump(result, "dev_vanilla.json")
     else:
         raise ValueError(f"Unimplemented or incorrect method: {cfg.name}, please check it")
 

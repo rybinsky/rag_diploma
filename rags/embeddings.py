@@ -7,10 +7,9 @@ from langchain_core.embeddings import Embeddings
 from openai import APITimeoutError, OpenAI
 from transformers import AutoTokenizer
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-logger = logging.getLogger("embeddings")
-logging.getLogger("httpx").setLevel(logging.WARNING)
-logging.getLogger("openai").setLevel(logging.WARNING)
+from rags.utils import setup_logging
+
+logger = setup_logging("embeddings")
 
 
 def sanitize_text(text: str) -> str:

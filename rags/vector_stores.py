@@ -7,8 +7,9 @@ from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_core.vectorstores import InMemoryVectorStore, VectorStoreRetriever
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-logger = logging.getLogger("vector_store")
+from rags.utils import setup_logging
+
+logger = setup_logging("vector_stores")
 
 
 class BaseVectorStore(ABC):

@@ -5,7 +5,11 @@ import numpy as np
 from langchain_core.documents import Document
 from rank_bm25 import BM25Okapi
 
+from rags.utils import setup_logging
+
 from .vector_stores import BaseVectorStore
+
+logger = setup_logging("retrievers")
 
 
 def normalize_text(text: str) -> str:

@@ -84,7 +84,7 @@ def evaluate(cfg: DictConfig) -> None:
         rag = VanillaRAG(llm=llm, retriever=retriever, dataset=dataset)
         logger.info("VanillaRAG instantiated")
         results = rag.evaluate()
-        print(results)
+
         evaluation_dataset = EvaluationDataset.from_list(results)
         evaluator_llm = LangchainLLMWrapper(llm)
 

@@ -22,7 +22,9 @@ class BaseVectorStore(ABC):
     def as_retriever(self, **kwargs) -> VectorStoreRetriever:
         return self.vectorstore.as_retriever(**kwargs)
 
-    def similarity_search(self, query: str, k: int = 5, filter: Optional[Dict[str, Any]] = None) -> List[Document]:
+    def similarity_search(
+        self, query: str, k: int = 5, fetch_k: int = 20, filter: Optional[Dict[str, Any]] = None
+    ) -> List[Document]:
         if self.vectorstore is None:
             raise ValueError(f"{type(self).__name__} vectorstore is not initialized")
 
@@ -30,7 +32,7 @@ class BaseVectorStore(ABC):
         if filter is not None:
             filter_callable = lambda metadata: all(metadata.get(k) == v for k, v in filter.items())
 
-        return self.vectorstore.similarity_search(query=query, k=k, filter=filter_callable)
+        return self.vectorstore.similarity_search(query=query, k=k, fetch_k=fetch_k, filter=filter_callable)
 
 
 class FAISSStore(BaseVectorStore):

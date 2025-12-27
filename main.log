@@ -2268,3 +2268,67 @@ openai.NotFoundError: Error code: 404 - {'error': {'message': 'The model `Qwen/Q
 [2025-12-27 16:18:34,447][faiss.loader][INFO] - Loading faiss.
 [2025-12-27 16:18:34,473][faiss.loader][INFO] - Successfully loaded faiss.
 [2025-12-27 16:18:34,517][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 16:22:45,916][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 16:22:45,922][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 16:22:45,952][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 16:22:45,995][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 16:23:14,672][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 16:23:14,678][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 16:23:14,711][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 16:23:14,756][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 16:23:55,308][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 16:23:55,315][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 16:23:55,344][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 16:23:55,392][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 16:24:11,478][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 16:24:11,484][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 16:24:11,511][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 16:24:11,554][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 16:27:47,453][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 16:27:47,459][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 16:27:47,488][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 16:27:47,532][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 16:28:24,422][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 16:28:24,428][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 16:28:24,456][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 16:28:24,500][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 16:28:40,061][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 16:28:40,069][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 16:28:40,101][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 16:28:40,146][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 16:29:06,413][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 16:29:06,419][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 16:29:06,447][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 16:29:06,491][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 16:29:25,982][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 16:29:25,989][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 16:29:26,019][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 16:29:26,063][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 16:29:35,593][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 16:29:35,598][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 16:29:35,614][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 16:29:35,655][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 16:29:50,869][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 16:29:50,876][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 16:29:50,907][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 16:29:50,954][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 17:15:04,194][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 17:15:04,200][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 17:15:04,246][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 17:15:04,289][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 17:15:54,470][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 17:15:54,476][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 17:15:54,504][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 17:15:54,550][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 17:18:46,764][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 17:18:46,770][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 17:18:46,797][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 17:18:46,840][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 17:19:26,548][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 17:19:26,553][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 17:19:26,581][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 17:19:26,625][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500
+[2025-12-27 17:20:17,110][dataset][INFO] - Dataset 'datasets/2WikiMultihopQA/dev.parquet' already embedded into 'datasets/2WikiMultihopQA/dev_embedded.pkl' and QA in 'datasets/2WikiMultihopQA/dev_qa.pkl'
+[2025-12-27 17:20:17,118][faiss.loader][INFO] - Loading faiss.
+[2025-12-27 17:20:17,144][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-27 17:20:17,191][vector_store][INFO] - Total documents with embeddings in faiss vector store: 2500

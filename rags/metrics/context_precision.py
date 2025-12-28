@@ -1,91 +1,126 @@
-import json
 from typing import Any, Dict, List
 
 from pydantic import BaseModel, Field
 
-from .qca import QCA, to_qca
+from rags import AsyncLangChainOpenAILLM
+
+from .answer_units import AnswerUnitMode, extract_answer_units
+from .claim_decomposition import DecompositionType
+from .simple_prompt import SimplePydanticPrompt
 from .utils import run_async_metric
 
 
-class SimplePydanticPrompt:
-    input_model: BaseModel = None
-    output_model: BaseModel = None
-    instruction: str = ""
-
-    async def arun(self, llm: Any, input: BaseModel) -> BaseModel:
-        """
-        input: Pydantic модель
-        llm: AsyncLangChainOpenAILLM
-        """
-        prompt_text: str = self.instruction + "\n\n" + input.json()
-        raw_output: str = await llm._acall(prompt_text)
-
-        try:
-            data: Dict[str, Any] = json.loads(raw_output)
-        except json.JSONDecodeError:
-            data = {"classifications": []}
-
-        if "classifications" not in data:
-            data["classifications"] = []
-
-        return self.output_model.model_validate(data)
+class ContextPrecisionInput(BaseModel):
+    question: str = Field(..., description="Original user question")
+    context: str = Field(..., description="Retrieved context passages")
+    statements: List[str] = Field(..., description="Statements extracted from the answer")
 
 
 class ContextPrecisionClassification(BaseModel):
     statement: str = Field(..., description="Sentence from the answer")
-    reason: str = Field(..., description="Why context is useful or not")
-    attributed: int = Field(..., description="1 if context useful, 0 otherwise")
+    reason: str = Field(..., description="Why it can/cannot be attributed to the context")
+    attributed: int = Field(..., description="1 if supported by context, 0 otherwise")
 
 
-class ContextPrecisionClassifications(BaseModel):
-    classifications: List[ContextPrecisionClassification]
+class ContextPrecisionOutput(BaseModel):
+    output: List[ContextPrecisionClassification]
 
 
 class ContextPrecisionPrompt(SimplePydanticPrompt):
-    input_model = QCA
-    output_model = ContextPrecisionClassifications
-    instruction: str = (
-        "Given a question, answer, and context, verify if each sentence in the answer "
-        "was useful in deriving the answer from the context.\n"
-        "Use 1 if useful, 0 if not. Return ONLY JSON in the following format:\n"
-        '{"classifications": [{"statement": "...", "reason": "...", "attributed": 0 or 1}]}\n'
-        "Do not add any extra text outside the JSON."
-    )
+    input_model = ContextPrecisionInput
+    output_model = ContextPrecisionOutput
+
+    instruction = """
+    Given a question, a context, and a list of statements,
+    determine whether each statement is supported by the context.
+
+    Use:
+    - 1 if supported
+    - 0 if not supported
+
+    Return ONLY valid JSON:
+    {
+        "output": [
+            {"statement": "...", "reason": "...", "attributed": 0 or 1}
+        ]
+    }
+    """.strip()
 
     examples: List[Any] = [
         (
-            QCA(
-                question="Who won the 2020 ICC World Cup?",
-                context="The 2022 ICC Men's T20 World Cup was held in Australia. "
-                "England defeated Pakistan in the final.",
-                answer="England won the 2022 ICC Men's T20 World Cup.",
+            ContextPrecisionInput(
+                question="Who won the 2022 ICC Men's T20 World Cup?",
+                context=(
+                    "The 2022 ICC Men's T20 World Cup was held in Australia. "
+                    "England defeated Pakistan in the final to win their second title."
+                ),
+                statements=[
+                    "England won the 2022 ICC Men's T20 World Cup.",
+                    "The tournament was held in India.",
+                ],
             ),
-            ContextPrecisionClassifications(
-                classifications=[
+            ContextPrecisionOutput(
+                output=[
                     ContextPrecisionClassification(
                         statement="England won the 2022 ICC Men's T20 World Cup.",
-                        reason="The context clearly mentions England winning the tournament.",
+                        reason=(
+                            "The context explicitly states that England defeated Pakistan "
+                            "in the final to win the tournament."
+                        ),
                         attributed=1,
-                    )
+                    ),
+                    ContextPrecisionClassification(
+                        statement="The tournament was held in India.",
+                        reason=("The context says the tournament was held in Australia, " "not India."),
+                        attributed=0,
+                    ),
                 ]
             ),
         )
     ]
 
 
-async def run_context_precision(dataset: List[Dict[str, Any]], llm: Any) -> List[Dict[str, Any]]:
+async def run_context_precision(
+    dataset: List[Dict[str, Any]],
+    llm: AsyncLangChainOpenAILLM,
+    *,
+    unit_mode: AnswerUnitMode = AnswerUnitMode.CLAIMS,
+    decomposition_type: DecompositionType = (DecompositionType.HIGH_ATOMICITY_HIGH_COVERAGE),
+) -> float:
     """
-    Преобразует dataset в QCA и вычисляет ContextPrecision.
-    Возвращает список dict с полями:
-      - context_precision: float
-      - classifications: List[ContextPrecisionClassification]
+    dataset item:
+    {
+        "user_input": str,
+        "retrieved_contexts": List[str],
+        "response": str,
+        "reference": str
+    }
     """
-    input_models: List[QCA] = [to_qca(sample) for sample in dataset]
-    results: List[ContextPrecisionClassifications] = await run_async_metric(ContextPrecisionPrompt, input_models, llm)
 
-    out: List[Dict[str, Any]] = []
-    for sample, r in zip(dataset, results):
-        score: float = sum(c.attributed for c in r.classifications) / max(len(r.classifications), 1)
-        out.append({"context_precision": score, "classifications": r.classifications})
-    metric = sum(r["context_precision"] for r in out) / len(out)
-    return metric
+    units_per_sample = await extract_answer_units(
+        dataset,
+        llm,
+        unit_mode,
+        decomposition_type,
+    )
+
+    inputs: List[ContextPrecisionInput] = [
+        ContextPrecisionInput(
+            question=d["user_input"],
+            context="\n".join(d["retrieved_contexts"]),
+            statements=units,
+        )
+        for d, units in zip(dataset, units_per_sample)
+    ]
+
+    outputs: List[ContextPrecisionOutput] = await run_async_metric(
+        ContextPrecisionPrompt,
+        inputs,
+        llm,
+    )
+
+    scores: List[float] = [
+        (sum(c.attributed for c in out.output) / len(out.output) if out.output else 0.0) for out in outputs
+    ]
+
+    return sum(scores) / len(scores)

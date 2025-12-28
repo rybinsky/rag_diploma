@@ -16,7 +16,6 @@ from rags import (
     BaseEmbeddings,
     BaseVectorStore,
     HybridRetriever,
-    LangChainOpenAILLM,
     VanillaRAG,
     documents,
     mmr_reranker,
@@ -97,8 +96,8 @@ def evaluate(cfg: DictConfig) -> None:
 
         results = rag.evaluate()
 
-        context_precision_results = asyncio.run(run_context_precision(dataset=results, llm=llm))
-        print(context_precision_results)
+        # context_precision_results = asyncio.run(run_context_precision(dataset=results, llm=llm))
+        # print(context_precision_results)
         context_recall_results = asyncio.run(run_context_recall(dataset=results, llm=llm))
         print(context_recall_results)
     else:

@@ -37,12 +37,14 @@ class LLMRouter:
 
 
 class AsyncVanillaRAG:
-    def __init__(self, llm: AsyncLangChainOpenAILLM, retriever: HybridRetriever, dataset: BaseDataset):
+    def __init__(
+        self, llm: AsyncLangChainOpenAILLM, retriever: HybridRetriever, dataset: BaseDataset, concurrency: int = 4
+    ):
         self.retriever = retriever
         self.dataset = dataset
 
         gpu_count = detect_gpu_count()
-        concurrency = gpu_count * 16
+        concurrency = gpu_count * concurrency
 
         logger.info(f"Detected GPUs: {gpu_count}")
         logger.info(f"Max concurrency: {concurrency}")
@@ -82,7 +84,7 @@ class AsyncVanillaRAG:
             }
 
     async def _evaluate_async(self) -> List[Dict[str, Any]]:
-        tasks = [self._evaluate_one(q) for q in self.dataset.questions_answers[:100]]
+        tasks = [self._evaluate_one(q) for q in self.dataset.questions_answers[:2]]
 
         return await tqdm_asyncio.gather(
             *tasks,

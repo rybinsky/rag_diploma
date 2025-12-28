@@ -1,54 +1,65 @@
-import json
 from typing import Any, Dict, List
 
 from pydantic import BaseModel, Field
 
-from .qca import QCA, SimplePydanticPrompt, to_qca
+from rags import AsyncLangChainOpenAILLM
+
+from .answer_units import AnswerUnitMode, extract_answer_units
+from .claim_decomposition import DecompositionType
+from .simple_prompt import SimplePydanticPrompt
 from .utils import run_async_metric
 
 
+class ContextRecallInput(BaseModel):
+    reference_units: List[str] = Field(..., description="Reference facts or statements")
+    response_units: List[str] = Field(..., description="Statements extracted from the answer")
+
+
 class ContextRecallClassification(BaseModel):
-    statement: str = Field(..., description="Sentence from the answer")
-    reason: str = Field(..., description="Why it can/cannot be attributed to the context")
-    attributed: int = Field(..., description="1 if attributable, 0 if not")
+    statement: str = Field(..., description="Reference statement")
+    reason: str = Field(..., description="Why it can/cannot be attributed to the response")
+    attributed: int = Field(..., description="1 if found in the response, 0 otherwise")
 
 
-class ContextRecallClassifications(BaseModel):
-    classifications: List[ContextRecallClassification]
+class ContextRecallOutput(BaseModel):
+    output: List[ContextRecallClassification]
 
 
 class ContextRecallPrompt(SimplePydanticPrompt):
-    input_model = QCA
-    output_model = ContextRecallClassifications
-    instruction: str = (
-        "Given a context and an answer, analyze each sentence in the answer "
-        "and classify if it can be attributed to the context.\n"
-        "Use 1 if it can be attributed, 0 if not. Return ONLY JSON in the following format:\n"
-        '{"classifications": [{"statement": "...", "reason": "...", "attributed": 0 or 1}]}\n'
-        "Do not add any extra text outside the JSON."
-    )
+    input_model = ContextRecallInput
+    output_model = ContextRecallOutput
+
+    instruction = """
+    Given reference statements and extracted statements from the response,
+    determine whether every reference statement is present or supported in any response statement.
+
+    Use:
+    - 1 if present/supported
+    - 0 if not present
+
+    Return ONLY valid JSON:
+    {
+        "output": [
+            {"statement": "...", "reason": "...", "attributed": 0 or 1}
+        ]
+    }
+    """.strip()
 
     examples: List[Any] = [
         (
-            QCA(
-                question="Tell me about Albert Einstein",
-                context="Albert Einstein (1879-1955) was a German-born physicist. He developed the theory of relativity.",
-                answer="Albert Einstein was a German-born physicist. He developed the theory of relativity. He won the 1921 Nobel Prize.",
+            ContextRecallInput(
+                reference_units=["Marie Curie discovered radium.", "Marie Curie won two Nobel Prizes."],
+                response_units=["Marie Curie discovered radium and polonium."],
             ),
-            ContextRecallClassifications(
-                classifications=[
+            ContextRecallOutput(
+                output=[
                     ContextRecallClassification(
-                        statement="Albert Einstein was a German-born physicist.",
-                        reason="This sentence is explicitly mentioned in the context.",
-                        attributed=1,
+                        statement="Marie Curie discovered radium.", reason="Found in the response.", attributed=1
                     ),
                     ContextRecallClassification(
-                        statement="He developed the theory of relativity.",
-                        reason="Explicitly present in the context.",
-                        attributed=1,
-                    ),
-                    ContextRecallClassification(
-                        statement="He won the 1921 Nobel Prize.", reason="Not mentioned in the context.", attributed=0
+                        statement="Marie Curie won two Nobel Prizes.",
+                        reason="Not mentioned in the response.",
+                        attributed=0,
                     ),
                 ]
             ),
@@ -56,18 +67,45 @@ class ContextRecallPrompt(SimplePydanticPrompt):
     ]
 
 
-async def run_context_recall(dataset: List[Dict[str, Any]], llm: Any) -> float:
+async def run_context_recall(
+    dataset: List[Dict[str, Any]],
+    llm: AsyncLangChainOpenAILLM,
+    *,
+    unit_mode: AnswerUnitMode = AnswerUnitMode.CLAIMS,
+    decomposition_type: DecompositionType = DecompositionType.HIGH_ATOMICITY_HIGH_COVERAGE,
+) -> float:
     """
-    Преобразует dataset в QCA и вычисляет ContextRecall.
-    Возвращает усреднённый score float.
+    dataset item:
+    {
+        "user_input": str,
+        "retrieved_contexts": List[str],
+        "response": str,
+        "reference": str
+    }
     """
-    input_models: List[QCA] = [to_qca(sample) for sample in dataset]
-    results: List[ContextRecallClassifications] = await run_async_metric(ContextRecallPrompt, input_models, llm)
+    qa = "Question:\n{user_input}\nAnswer:{reference}"
+    print([{"response": qa.format(user_input=d["user_input"], reference=d["reference"])} for d in dataset])
+    reference_units_per_sample = await extract_answer_units(
+        [{"response": qa.format(user_input=d["user_input"], reference=d["reference"])} for d in dataset],
+        llm,
+        unit_mode,
+        decomposition_type,
+    )
+    print(reference_units_per_sample)
+    response_units_per_sample = await extract_answer_units(
+        [{"response": d["response"]} for d in dataset], llm, unit_mode, decomposition_type
+    )
+    print(response_units_per_sample)
+    inputs: List[ContextRecallInput] = [
+        ContextRecallInput(reference_units=refs, response_units=resps)
+        for refs, resps in zip(reference_units_per_sample, response_units_per_sample)
+    ]
+    print(inputs)
+    outputs: List[ContextRecallOutput] = await run_async_metric(ContextRecallPrompt, inputs, llm)
+    print(outputs)
+    scores: List[float] = [
+        len({c.statement for c in out.output if c.attributed}) / len(refs)
+        for out, refs in zip(outputs, reference_units_per_sample)
+    ]
 
-    out: List[Dict[str, Any]] = []
-    for sample, r in zip(dataset, results):
-        score: float = sum(c.attributed for c in r.classifications) / max(len(r.classifications), 1)
-        out.append({"context_recall": score, "classifications": r.classifications})
-
-    average_score: float = sum(r["context_recall"] for r in out) / len(out)
-    return average_score
+    return sum(scores) / len(scores)

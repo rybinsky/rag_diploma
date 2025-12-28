@@ -8,12 +8,11 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from tqdm import tqdm
 
-from rags.utils import setup_logging
-
 from .datasets import BaseDataset
-from .llm import LangChainOpenAILLM
+from .llm import AsyncLangChainOpenAILLM
 from .prompts import DEFAULT_TMPLT
 from .retrievers import HybridRetriever
+from .utils import setup_logging
 
 logger = setup_logging("rags")
 
@@ -33,7 +32,7 @@ class BaseRAG(ABC):
 
 
 class VanillaRAG(BaseRAG):
-    def __init__(self, llm: LangChainOpenAILLM, retriever: HybridRetriever, dataset: BaseDataset) -> None:
+    def __init__(self, llm: AsyncLangChainOpenAILLM, retriever: HybridRetriever, dataset: BaseDataset) -> None:
         self.dataset = dataset
         self.retriever = retriever
         self.qa_chain = ChatPromptTemplate.from_template(DEFAULT_TMPLT) | llm | StrOutputParser()
@@ -60,8 +59,8 @@ class AgenticRAG(BaseRAG):
     def __init__(
         self,
         retriever: HybridRetriever,
-        generator_llm: LangChainOpenAILLM,
-        planner_llm: LangChainOpenAILLM = None,
+        generator_llm: AsyncLangChainOpenAILLM,
+        planner_llm: AsyncLangChainOpenAILLM = None,
         top_k: int = 5,
     ):
         self.retriever = retriever

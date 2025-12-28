@@ -1,13 +1,17 @@
+import asyncio
+
 import hydra
 import joblib
 from hydra.utils import instantiate
 from omegaconf import DictConfig
 from ragas import EvaluationDataset
 from ragas import evaluate as evaluate_rag
+from ragas.embeddings import LangchainEmbeddingsWrapper
 from ragas.llms import LangchainLLMWrapper
-from ragas.metrics import AnswerRelevancy, ContextPrecision, FactualCorrectness, Faithfulness, LLMContextRecall
 
 from rags import (
+    AsyncLangChainOpenAILLM,
+    AsyncVanillaRAG,
     BaseDataset,
     BaseEmbeddings,
     BaseVectorStore,
@@ -17,6 +21,7 @@ from rags import (
     documents,
     mmr_reranker,
 )
+from rags.metrics import run_context_precision, run_context_recall
 from rags.utils import setup_logging
 
 logger = setup_logging("main")
@@ -77,7 +82,7 @@ def evaluate(cfg: DictConfig) -> None:
         vector_store.add_documents(dataset.documents)
         logger.info("Context embeddings are in the vector store")
 
-        llm: LangChainOpenAILLM = instantiate(cfg.llm)
+        llm: AsyncLangChainOpenAILLM = instantiate(cfg.llm)
         logger.info("LLM instantiated")
 
         retriever = HybridRetriever(
@@ -87,27 +92,15 @@ def evaluate(cfg: DictConfig) -> None:
         )
         logger.info("Retriever instantiated")
 
-        rag = VanillaRAG(llm=llm, retriever=retriever, dataset=dataset)
+        rag = AsyncVanillaRAG(llm=llm, retriever=retriever, dataset=dataset)
         logger.info("VanillaRAG instantiated")
 
         results = rag.evaluate()
 
-        evaluation_dataset = EvaluationDataset.from_list(results)
-        evaluator_llm = LangchainLLMWrapper(llm)
-
-        result = evaluate_rag(
-            dataset=evaluation_dataset,
-            metrics=[
-                LLMContextRecall(),  # нашли ли нужное
-                ContextPrecision(),  # нет ли мусора
-                AnswerRelevancy(),  # отвечает ли на вопрос
-                Faithfulness(),  # без галлюцинаций
-                FactualCorrectness(),  # совпадает ли с GT
-            ],
-            llm=evaluator_llm,
-        )
-        logger.info(result)
-        joblib.dump(result, "dev_vanilla.json")
+        context_precision_results = asyncio.run(run_context_precision(dataset=results, llm=llm))
+        print(context_precision_results)
+        context_recall_results = asyncio.run(run_context_recall(dataset=results, llm=llm))
+        print(context_recall_results)
     else:
         raise ValueError(f"Unimplemented or incorrect method: {cfg.name}, please check it")
 

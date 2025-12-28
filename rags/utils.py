@@ -1,4 +1,5 @@
 import logging
+import os
 import re
 import warnings
 from logging import Logger
@@ -26,6 +27,15 @@ def setup_logging(name: str) -> Logger:
     logger.propagate = False
 
     return logger
+
+
+def detect_gpu_count() -> int:
+    env = os.environ.get("CUDA_VISIBLE_DEVICES") or os.environ.get("NVIDIA_VISIBLE_DEVICES")
+
+    if not env or env == "all":
+        return 1
+
+    return len(env.split(","))
 
 
 def normalize_text(text: str) -> str:

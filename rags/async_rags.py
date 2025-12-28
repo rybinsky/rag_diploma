@@ -1,26 +1,18 @@
+import asyncio
 from typing import Any, Dict, List
 
 from langchain_core.documents import Document
-
-from .llm import AsyncLangChainOpenAILLM
-from .utils import detect_gpu_count, setup_logging
-
-logger = setup_logging("rags")
-
-
-def format_docs(relevant_docs: List[Document]) -> str:
-    return "\n".join(doc.page_content for doc in relevant_docs)
-
-
-import asyncio
-
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from tqdm.asyncio import tqdm_asyncio
 
 from .datasets import BaseDataset
+from .llm import AsyncLangChainOpenAILLM
 from .prompts import DEFAULT_TMPLT
 from .retrievers import HybridRetriever
+from .utils import detect_gpu_count, format_docs, setup_logging
+
+logger = setup_logging("rags")
 
 
 class LLMRouter:

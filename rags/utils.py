@@ -77,3 +77,7 @@ def mmr_reranker(docs: List[Document], query: str, lambda_param: float = 0.5) ->
         candidate_idx.remove(best_idx)
 
     return [docs[i] for i in selected]
+
+
+def format_docs(relevant_docs: List[Document]) -> str:
+    return "\n".join(doc.page_content for doc in relevant_docs)

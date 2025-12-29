@@ -6,23 +6,16 @@ from rags import AsyncLangChainOpenAILLM
 
 from .answer_units import AnswerUnitMode, extract_answer_units
 from .claim_decomposition import DecompositionType
-from .simple_prompt import SimplePydanticPrompt
-from .utils import run_async_metric
+from .common import BaseIOModel, ContextClassification, SimplePydanticPrompt, run_async_metric
 
 
-class ContextRecallInput(BaseModel):
+class ContextRecallInput(BaseIOModel):
     reference_units: List[str] = Field(..., description="Reference facts or statements")
     response_units: List[str] = Field(..., description="Statements extracted from the answer")
 
 
-class ContextRecallClassification(BaseModel):
-    statement: str = Field(..., description="Reference statement")
-    reason: str = Field(..., description="Why it can/cannot be attributed to the response")
-    attributed: int = Field(..., description="1 if found in the response, 0 otherwise")
-
-
-class ContextRecallOutput(BaseModel):
-    output: List[ContextRecallClassification]
+class ContextRecallOutput(BaseIOModel):
+    output: List[ContextClassification]
 
 
 class ContextRecallPrompt(SimplePydanticPrompt):
@@ -53,10 +46,10 @@ class ContextRecallPrompt(SimplePydanticPrompt):
             ),
             ContextRecallOutput(
                 output=[
-                    ContextRecallClassification(
+                    ContextClassification(
                         statement="Marie Curie discovered radium.", reason="Found in the response.", attributed=1
                     ),
-                    ContextRecallClassification(
+                    ContextClassification(
                         statement="Marie Curie won two Nobel Prizes.",
                         reason="Not mentioned in the response.",
                         attributed=0,
@@ -79,6 +72,7 @@ async def run_context_recall(
     """
     dataset item:
     {
+        "id": str
         "user_input": str,
         "retrieved_contexts": List[str],
         "response": str,
@@ -87,47 +81,45 @@ async def run_context_recall(
     """
     qa = "{user_input} - {reference}"
     reference_units_per_sample = await extract_answer_units(
-        [{"response": qa.format(user_input=d["user_input"], reference=d["reference"])} for d in dataset],
+        [{"response": qa.format(user_input=d["user_input"], reference=d["reference"]), "id": d["id"]} for d in dataset],
         llm,
         unit_mode,
         decomposition_type,
     )
     print("REFERENCE UNITS: ", reference_units_per_sample)
-    response_units_per_sample = await extract_answer_units(
-        [{"response": d["response"]} for d in dataset], llm, unit_mode, decomposition_type
-    )
+    response_units_per_sample = await extract_answer_units(dataset, llm, unit_mode, decomposition_type)
     print("RESPONSE UNITS: ", response_units_per_sample)
     inputs: List[ContextRecallInput] = [
-        ContextRecallInput(reference_units=refs, response_units=resps)
+        ContextRecallInput(reference_units=refs.output, response_units=resps.output, id=refs.id)
         for refs, resps in zip(reference_units_per_sample, response_units_per_sample)
     ]
     print("INPUTS: ", inputs)
     outputs: List[ContextRecallOutput] = await run_async_metric(ContextRecallPrompt, inputs, llm, concurrency)
     print("OUTPUTS: ", outputs)
-    # scores: List[float] = [
-    #     len({c.statement for c in out.output if c.attributed}) / len(refs) if refs else 0.0
-    #     for out, refs in zip(outputs, reference_units_per_sample)
-    # ]
-    # идём по каждому примеру и его reference units
 
-    scores = []
-    for out, refs in zip(outputs, reference_units_per_sample):
-        if not refs:
-            # если нет reference, ставим 0
-            score = 0.0
-            scores.append(score)
-            print("No reference units, score = 0.0")
-            continue
+    scores: List[float] = [
+        len({c.statement for c in out.output if c.attributed}) / len(refs.output) if refs.output else 0.0
+        for out, refs in zip(outputs, reference_units_per_sample)
+    ]
 
-        # собираем все statement из output, которые атрибутированы
-        attributed_statements = {c.statement for c in out.output if c.attributed}
-        print(f"Reference units: {refs}")
-        print(f"Attributed statements in output: {attributed_statements}")
+    # scores = []
+    # for out, refs in zip(outputs, reference_units_per_sample):
+    #     if not refs:
+    #         # если нет reference, ставим 0
+    #         score = 0.0
+    #         scores.append(score)
+    #         print("No reference units, score = 0.0")
+    #         continue
 
-        # считаем долю найденных reference
-        score = len(attributed_statements) / len(refs)
-        print(f"Score for this example: {score}")
+    #     # собираем все statement из output, которые атрибутированы
+    #     attributed_statements = {c.statement for c in out.output if c.attributed}
+    #     print(f"Reference units: {refs}")
+    #     print(f"Attributed statements in output: {attributed_statements}")
 
-        scores.append(score)
+    #     # считаем долю найденных reference
+    #     score = len(attributed_statements) / len(refs.output)
+    #     print(f"Score for this example: {score}")
+
+    #     scores.append(score)
     print(scores)
     return sum(scores) / len(scores)

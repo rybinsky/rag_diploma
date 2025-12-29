@@ -6,24 +6,17 @@ from rags import AsyncLangChainOpenAILLM
 
 from .answer_units import AnswerUnitMode, extract_answer_units
 from .claim_decomposition import DecompositionType
-from .simple_prompt import SimplePydanticPrompt
-from .utils import run_async_metric
+from .common import BaseIOModel, ContextClassification, SimplePydanticPrompt, run_async_metric
 
 
-class ContextPrecisionInput(BaseModel):
+class ContextPrecisionInput(BaseIOModel):
     question: str = Field(..., description="Original user question")
     context: str = Field(..., description="Retrieved context passages")
     statements: List[str] = Field(..., description="Statements extracted from the answer")
 
 
-class ContextPrecisionClassification(BaseModel):
-    statement: str = Field(..., description="Sentence from the answer")
-    reason: str = Field(..., description="Why it can/cannot be attributed to the context")
-    attributed: int = Field(..., description="1 if supported by context, 0 otherwise")
-
-
-class ContextPrecisionOutput(BaseModel):
-    output: List[ContextPrecisionClassification]
+class ContextPrecisionOutput(BaseIOModel):
+    output: List[ContextClassification]
 
 
 class ContextPrecisionPrompt(SimplePydanticPrompt):
@@ -61,7 +54,7 @@ class ContextPrecisionPrompt(SimplePydanticPrompt):
             ),
             ContextPrecisionOutput(
                 output=[
-                    ContextPrecisionClassification(
+                    ContextClassification(
                         statement="England won the 2022 ICC Men's T20 World Cup.",
                         reason=(
                             "The context explicitly states that England defeated Pakistan "
@@ -69,7 +62,7 @@ class ContextPrecisionPrompt(SimplePydanticPrompt):
                         ),
                         attributed=1,
                     ),
-                    ContextPrecisionClassification(
+                    ContextClassification(
                         statement="The tournament was held in India.",
                         reason=("The context says the tournament was held in Australia, " "not India."),
                         attributed=0,
@@ -92,6 +85,7 @@ async def run_context_precision(
     """
     dataset item:
     {
+        "id": str
         "user_input": str,
         "retrieved_contexts": List[str],
         "response": str,
@@ -108,9 +102,7 @@ async def run_context_precision(
 
     inputs: List[ContextPrecisionInput] = [
         ContextPrecisionInput(
-            question=d["user_input"],
-            context="\n".join(d["retrieved_contexts"]),
-            statements=units,
+            question=d["user_input"], context="\n".join(d["retrieved_contexts"]), statements=units, id=d["id"]
         )
         for d, units in zip(dataset, units_per_sample)
     ]

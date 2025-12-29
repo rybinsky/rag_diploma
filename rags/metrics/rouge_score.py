@@ -3,11 +3,10 @@ from typing import Any, Dict, List
 from pydantic import BaseModel, Field
 from rouge_score import rouge_scorer
 
-from .simple_prompt import SimplePydanticPrompt
-from .utils import run_async_metric
+from .common import BaseIOModel, SimplePydanticPrompt, run_async_metric
 
 
-class RougeInput(BaseModel):
+class RougeInput(BaseIOModel):
     reference: str = Field(..., description="Reference text")
     hypothesis: str = Field(..., description="Generated text to compare with reference")
 
@@ -18,7 +17,7 @@ class RougeClassification(BaseModel):
     rouge_score: float = Field(..., description="ROUGE score for this sample")
 
 
-class RougeOutput(BaseModel):
+class RougeOutput(BaseIOModel):
     output: List[RougeClassification]
 
 
@@ -66,6 +65,7 @@ async def run_rouge(
     """
     dataset item:
     {
+        "id": str
         "user_input": str,
         "retrieved_contexts": List[str],
         "response": str,

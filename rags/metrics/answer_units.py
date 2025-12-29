@@ -3,8 +3,13 @@ from typing import Any, Dict, List
 
 from rags import AsyncLangChainOpenAILLM
 
-from .claim_decomposition import DecompositionType, run_claim_decomposition
-from .utils import split_into_sentences
+from .claim_decomposition import (
+    ClaimDecompositionInput,
+    ClaimDecompositionOutput,
+    DecompositionType,
+    run_claim_decomposition,
+)
+from .common import split_into_sentences
 
 
 class AnswerUnitMode(str, Enum):
@@ -18,21 +23,23 @@ async def extract_answer_units(
     llm: AsyncLangChainOpenAILLM,
     unit_mode: AnswerUnitMode,
     decomposition_type: DecompositionType,
-) -> List[List[str]]:
+) -> List[ClaimDecompositionOutput]:
     """
     Возвращает List[List[str]] — units для каждого sample
     """
 
     if unit_mode == AnswerUnitMode.RAW:
-        return [[d["response"]] for d in dataset]
+        units = [ClaimDecompositionOutput(id=d["id"], output=[d["response"]]) for d in dataset]
+        return units
 
     if unit_mode == AnswerUnitMode.SENTENCES:
-        return [split_into_sentences(d["response"]) for d in dataset]
+        units = [ClaimDecompositionOutput(id=d["id"], output=split_into_sentences(d["response"])) for d in dataset]
+        return units
 
     if unit_mode == AnswerUnitMode.CLAIMS:
-        responses = [(i, d["response"]) for i, d in enumerate(dataset)]
+        inputs = [ClaimDecompositionInput(id=d["id"], response=d["response"]) for d in dataset]
         return await run_claim_decomposition(
-            responses,
+            inputs,
             llm,
             decomposition_type=decomposition_type,
         )

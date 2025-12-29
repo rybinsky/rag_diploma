@@ -7,7 +7,7 @@ defaults:
 
 rag: vanilla
 
-concurrency: 1
+concurrency: 32
 unit_mode: claims
 retrieve_k: 5
 rouge_type: rougeL

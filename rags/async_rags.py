@@ -69,6 +69,7 @@ class AsyncVanillaRAG:
             )
 
             return {
+                "id": query["id"],
                 "user_input": query["question"],
                 "retrieved_contexts": [d.page_content for d in relevant_docs],
                 "response": response,
@@ -76,7 +77,7 @@ class AsyncVanillaRAG:
             }
 
     async def _evaluate_async(self) -> List[Dict[str, Any]]:
-        tasks = [self._evaluate_one(q) for q in self.dataset.questions_answers[:10]]
+        tasks = [self._evaluate_one(q) for q in self.dataset.questions_answers[:100]]
 
         return await tqdm_asyncio.gather(
             *tasks,

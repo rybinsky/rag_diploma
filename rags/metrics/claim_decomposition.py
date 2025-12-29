@@ -5,18 +5,15 @@ from pydantic import BaseModel, Field
 
 from rags import AsyncLangChainOpenAILLM
 
-from .simple_prompt import SimplePydanticPrompt
-from .utils import run_async_metric
+from .common import BaseIOModel, SimplePydanticPrompt, run_async_metric
 
 
-class ClaimDecompositionInput(BaseModel):
+class ClaimDecompositionInput(BaseIOModel):
     response: str = Field(..., title="Response")
-    id: int = Field(default=0, title="Number in dataset for saving order", exclude=True)
 
 
-class ClaimDecompositionOutput(BaseModel):
+class ClaimDecompositionOutput(BaseIOModel):
     output: List[str] = Field(..., title="Decomposed Claims")
-    id: int = Field(default=0, title="Number in dataset for saving order")
 
 
 class DecompositionType(str, Enum):
@@ -142,16 +139,13 @@ class ClaimDecompositionPrompt(SimplePydanticPrompt):
 
 
 async def run_claim_decomposition(
-    responses: List[Tuple[int, str]],
+    inputs: List[ClaimDecompositionInput],
     llm: AsyncLangChainOpenAILLM,
     decomposition_type: DecompositionType = DecompositionType.HIGH_ATOMICITY_HIGH_COVERAGE,
-) -> List[List[str]]:
-    inputs = [ClaimDecompositionInput(id=i, response=r) for i, r in responses]
-
+) -> List[ClaimDecompositionOutput]:
     class _Prompt(ClaimDecompositionPrompt):
         def __init__(self):
             super().__init__(decomposition_type)
 
     outputs: List[ClaimDecompositionOutput] = await run_async_metric(_Prompt, inputs, llm)
-    sorted_outputs = sorted(outputs, key=lambda x: x.id)
-    return [o.output for o in sorted_outputs]
+    return outputs

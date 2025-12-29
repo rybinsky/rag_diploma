@@ -92,7 +92,7 @@ def evaluate(cfg: DictConfig) -> None:
         logger.info("VanillaRAG instantiated")
 
         results = rag.evaluate()
-        # print(results)
+        print(results)
         # context_precision_results = asyncio.run(
         #     run_context_precision(dataset=results, llm=llm, concurrency=cfg.concurrency, unit_mode=cfg.unit_mode)
         # )

@@ -77,7 +77,7 @@ class AsyncVanillaRAG:
             }
 
     async def _evaluate_async(self) -> List[Dict[str, Any]]:
-        tasks = [self._evaluate_one(q) for q in self.dataset.questions_answers[:100]]
+        tasks = [self._evaluate_one(q) for q in self.dataset.questions_answers[3:4]]
 
         return await tqdm_asyncio.gather(
             *tasks,

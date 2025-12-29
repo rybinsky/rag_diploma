@@ -10,9 +10,8 @@ from .common import BaseIOModel, ContextClassification, SimplePydanticPrompt, ru
 
 
 class ContextPrecisionInput(BaseIOModel):
-    question: str = Field(..., description="Original user question")
     context: str = Field(..., description="Retrieved context passages")
-    statements: List[str] = Field(..., description="Statements extracted from the answer")
+    response: List[str] = Field(..., description="Statements extracted from the answer")
 
 
 class ContextPrecisionOutput(BaseIOModel):
@@ -24,7 +23,7 @@ class ContextPrecisionPrompt(SimplePydanticPrompt):
     output_model = ContextPrecisionOutput
 
     instruction = """
-    Given a question, a context, and a list of statements,
+    Given a context, and a list of response statements,
     determine whether each statement is supported by the context.
 
     Use:
@@ -42,12 +41,11 @@ class ContextPrecisionPrompt(SimplePydanticPrompt):
     examples: List[Any] = [
         (
             ContextPrecisionInput(
-                question="Who won the 2022 ICC Men's T20 World Cup?",
                 context=(
                     "The 2022 ICC Men's T20 World Cup was held in Australia. "
                     "England defeated Pakistan in the final to win their second title."
                 ),
-                statements=[
+                response=[
                     "England won the 2022 ICC Men's T20 World Cup.",
                     "The tournament was held in India.",
                 ],
@@ -64,7 +62,7 @@ class ContextPrecisionPrompt(SimplePydanticPrompt):
                     ),
                     ContextClassification(
                         statement="The tournament was held in India.",
-                        reason=("The context says the tournament was held in Australia, " "not India."),
+                        reason=("The context says the tournament was held in Australia, not India."),
                         attributed=0,
                     ),
                 ]
@@ -101,16 +99,14 @@ async def run_context_precision(
     )
 
     inputs: List[ContextPrecisionInput] = [
-        ContextPrecisionInput(
-            question=d["user_input"], context="\n".join(d["retrieved_contexts"]), statements=units, id=d["id"]
-        )
-        for d, units in zip(dataset, units_per_sample)
+        ContextPrecisionInput(context="\n".join(d["retrieved_contexts"]), response=units.output, id=d["id"])
+        for d, units in zip(sorted(dataset, key=lambda x: x["id"]), units_per_sample)
     ]
-
+    # print("INPUTS: ", inputs)
     outputs: List[ContextPrecisionOutput] = await run_async_metric(ContextPrecisionPrompt, inputs, llm, concurrency)
-
+    # print("OUTPUTS: ", outputs)
     scores: List[float] = [
         (sum(c.attributed for c in out.output) / len(out.output) if out.output else 0.0) for out in outputs
     ]
-
+    # print(scores)
     return sum(scores) / len(scores)

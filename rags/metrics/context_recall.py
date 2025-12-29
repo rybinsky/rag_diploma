@@ -10,8 +10,8 @@ from .common import BaseIOModel, ContextClassification, SimplePydanticPrompt, ru
 
 
 class ContextRecallInput(BaseIOModel):
-    reference_units: List[str] = Field(..., description="Reference facts or statements")
-    response_units: List[str] = Field(..., description="Statements extracted from the answer")
+    reference: List[str] = Field(..., description="Reference facts or statements")
+    response: List[str] = Field(..., description="Statements extracted from the answer")
 
 
 class ContextRecallOutput(BaseIOModel):
@@ -41,8 +41,8 @@ class ContextRecallPrompt(SimplePydanticPrompt):
     examples: List[Any] = [
         (
             ContextRecallInput(
-                reference_units=["Marie Curie discovered radium.", "Marie Curie won two Nobel Prizes."],
-                response_units=["Marie Curie discovered radium and polonium."],
+                reference=["Marie Curie discovered radium.", "Marie Curie won two Nobel Prizes."],
+                response=["Marie Curie discovered radium and polonium."],
             ),
             ContextRecallOutput(
                 output=[
@@ -86,40 +86,20 @@ async def run_context_recall(
         unit_mode,
         decomposition_type,
     )
-    print("REFERENCE UNITS: ", reference_units_per_sample)
+    # print("REFERENCE UNITS: ", reference_units_per_sample)
     response_units_per_sample = await extract_answer_units(dataset, llm, unit_mode, decomposition_type)
-    print("RESPONSE UNITS: ", response_units_per_sample)
+    # print("RESPONSE UNITS: ", response_units_per_sample)
     inputs: List[ContextRecallInput] = [
-        ContextRecallInput(reference_units=refs.output, response_units=resps.output, id=refs.id)
+        ContextRecallInput(reference=refs.output, response=resps.output, id=refs.id)
         for refs, resps in zip(reference_units_per_sample, response_units_per_sample)
     ]
-    print("INPUTS: ", inputs)
+    # print("INPUTS: ", inputs)
     outputs: List[ContextRecallOutput] = await run_async_metric(ContextRecallPrompt, inputs, llm, concurrency)
-    print("OUTPUTS: ", outputs)
+    # print("OUTPUTS: ", outputs)
 
     scores: List[float] = [
         len({c.statement for c in out.output if c.attributed}) / len(refs.output) if refs.output else 0.0
         for out, refs in zip(outputs, reference_units_per_sample)
     ]
-
-    # scores = []
-    # for out, refs in zip(outputs, reference_units_per_sample):
-    #     if not refs:
-    #         # если нет reference, ставим 0
-    #         score = 0.0
-    #         scores.append(score)
-    #         print("No reference units, score = 0.0")
-    #         continue
-
-    #     # собираем все statement из output, которые атрибутированы
-    #     attributed_statements = {c.statement for c in out.output if c.attributed}
-    #     print(f"Reference units: {refs}")
-    #     print(f"Attributed statements in output: {attributed_statements}")
-
-    #     # считаем долю найденных reference
-    #     score = len(attributed_statements) / len(refs.output)
-    #     print(f"Score for this example: {score}")
-
-    #     scores.append(score)
-    print(scores)
+    # print(scores)
     return sum(scores) / len(scores)

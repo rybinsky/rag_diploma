@@ -93,10 +93,10 @@ class HybridRetriever:
             dense_docs = self.vector_store.similarity_search(
                 query=query,
                 k=self.k,
-                fetch_k=self.k * 100,
+                fetch_k=self.k * 1000,
                 **kwargs,
             )
-
+            print(len(dense_docs))
             for rank, doc in enumerate(dense_docs):
                 if filter_:
                     if not all(doc.metadata.get(k) == v for k, v in filter_.items()):

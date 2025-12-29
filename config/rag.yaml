@@ -7,14 +7,14 @@ defaults:
 
 rag: vanilla
 
-concurrency: 32
+concurrency: 1
 unit_mode: claims
-retrieve_k: 5
+retrieve_k: 15
 rouge_type: rougeL
 
 metrics:
-  # - context_precision
-  - context_recall
+  - context_precision
+  # - context_recall
   # - rouge_score
 
 

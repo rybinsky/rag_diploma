@@ -1,13 +1,8 @@
 import asyncio
 
 import hydra
-import joblib
 from hydra.utils import instantiate
 from omegaconf import DictConfig
-from ragas import EvaluationDataset
-from ragas import evaluate as evaluate_rag
-from ragas.embeddings import LangchainEmbeddingsWrapper
-from ragas.llms import LangchainLLMWrapper
 
 from rags import (
     AsyncLangChainOpenAILLM,
@@ -16,14 +11,16 @@ from rags import (
     BaseEmbeddings,
     BaseVectorStore,
     HybridRetriever,
-    VanillaRAG,
     documents,
     mmr_reranker,
 )
-from rags.metrics import run_context_precision, run_context_recall
+from rags.metrics import run_context_precision, run_context_recall, run_rouge
 from rags.utils import setup_logging
 
 logger = setup_logging("main")
+
+
+METRICS = {"context_precision": run_context_precision, "context_recall": run_context_recall, "rouge_score": run_rouge}
 
 
 @hydra.main(config_path="config", config_name="rag", version_base="1.1")
@@ -86,20 +83,41 @@ def evaluate(cfg: DictConfig) -> None:
 
         retriever = HybridRetriever(
             vector_store=vector_store,
-            k=5,
+            k=cfg.retrieve_k,
             reranker=mmr_reranker,
         )
         logger.info("Retriever instantiated")
 
-        rag = AsyncVanillaRAG(llm=llm, retriever=retriever, dataset=dataset)
+        rag = AsyncVanillaRAG(llm=llm, retriever=retriever, dataset=dataset, concurrency=cfg.concurrency)
         logger.info("VanillaRAG instantiated")
 
         results = rag.evaluate()
-
-        # context_precision_results = asyncio.run(run_context_precision(dataset=results, llm=llm))
+        # print(results)
+        # context_precision_results = asyncio.run(
+        #     run_context_precision(dataset=results, llm=llm, concurrency=cfg.concurrency, unit_mode=cfg.unit_mode)
+        # )
+        # # print(context_precision_results)
+        # context_recall_results = asyncio.run(
+        #     run_context_recall(dataset=results, llm=llm, concurrency=cfg.concurrency, unit_mode=cfg.unit_mode)
+        # )
+        # print(context_recall_results)
         # print(context_precision_results)
-        context_recall_results = asyncio.run(run_context_recall(dataset=results, llm=llm))
-        print(context_recall_results)
+
+        result_dict = {"dataset": cfg.dataset.path, "unit_mode": cfg.unit_mode, "llm": cfg.llm.model_name}
+
+        for metric in cfg.metrics:
+            metric_result = asyncio.run(
+                METRICS[metric](
+                    dataset=results,
+                    llm=llm,
+                    concurrency=cfg.concurrency,
+                    unit_mode=cfg.unit_mode,
+                    rouge_type=cfg.rouge_type,
+                )
+            )
+            result_dict.update({metric: metric_result})
+
+        logger.info(result_dict)
     else:
         raise ValueError(f"Unimplemented or incorrect method: {cfg.name}, please check it")
 

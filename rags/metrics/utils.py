@@ -17,14 +17,14 @@ class AnswerUnitMode(str, Enum):
 
 
 async def run_async_metric(
-    prompt_class: Type[SimplePydanticPrompt], dataset: List, llm: AsyncLangChainOpenAILLM, semaphore_limit: int = 1
+    prompt_class: Type[SimplePydanticPrompt], dataset: List, llm: AsyncLangChainOpenAILLM, concurrency: int = 16
 ) -> List:
     """
     Generic async runner for any statement-level metric.
     Each sample в dataset должен быть Pydantic-моделью (например, QCA)
     """
     prompt = prompt_class()
-    semaphore = asyncio.Semaphore(semaphore_limit)
+    semaphore = asyncio.Semaphore(concurrency)
 
     results: List = []
 
@@ -37,7 +37,7 @@ async def run_async_metric(
 
     for f in tqdm_asyncio.as_completed(tasks, total=len(tasks), desc="Running metric"):
         await f
-    print(results)
+
     return results
 
 

@@ -26,3 +26,430 @@
 [2025-12-29 00:26:05,154][faiss.loader][INFO] - Successfully loaded faiss.
 [2025-12-29 00:29:55,079][faiss.loader][INFO] - Loading faiss.
 [2025-12-29 00:29:56,885][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 01:06:24,063][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 01:06:25,702][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 01:10:36,415][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 01:10:37,790][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 01:14:18,111][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 01:14:18,750][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 01:15:32,803][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 01:15:34,280][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 01:18:39,756][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 01:18:40,983][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 01:21:39,831][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 01:21:40,599][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 01:24:35,755][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 01:24:37,976][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 01:26:10,275][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 01:26:10,949][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 01:27:48,340][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 01:27:48,877][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 01:29:59,441][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 01:30:00,149][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 01:31:29,593][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 01:31:30,144][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 12:37:41,446][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 12:37:42,928][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 12:42:20,993][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 12:42:23,015][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 12:44:44,582][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 12:44:46,760][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 12:46:28,854][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 12:46:30,072][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 12:48:50,044][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 12:48:51,965][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 12:55:06,695][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 12:55:08,456][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 12:57:50,091][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 12:57:52,055][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:00:30,892][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:00:32,507][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:03:06,723][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:03:08,293][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:06:23,430][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:06:25,447][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:07:37,026][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:07:38,779][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:10:02,862][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:10:04,325][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:21:51,734][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:21:54,072][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:24:07,923][llm_provider][ERROR] - LLM error: Request timed out.
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection.py", line 103, in handle_async_request
+    return await self._connection.handle_async_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 136, in handle_async_request
+    raise exc
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 106, in handle_async_request
+    ) = await self._receive_response_headers(**kwargs)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 177, in _receive_response_headers
+    event = await self._receive_event(timeout=timeout)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 217, in _receive_event
+    data = await self._network_stream.read(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_backends/anyio.py", line 32, in read
+    with map_exceptions(exc_map):
+  File "/opt/homebrew/Cellar/python@3.10/3.10.18_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ReadTimeout
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1529, in request
+    response = await self._client.send(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+  File "/opt/homebrew/Cellar/python@3.10/3.10.18_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ReadTimeout
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/study/rags/llm.py", line 33, in _acall
+    response = await self.client.chat.completions.create(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/resources/chat/completions/completions.py", line 2585, in create
+    return await self._post(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1794, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1547, in request
+    raise APITimeoutError(request=request) from err
+openai.APITimeoutError: Request timed out.
+[2025-12-29 13:25:18,109][llm_provider][ERROR] - LLM error: Request timed out.
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection.py", line 103, in handle_async_request
+    return await self._connection.handle_async_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 136, in handle_async_request
+    raise exc
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 106, in handle_async_request
+    ) = await self._receive_response_headers(**kwargs)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 177, in _receive_response_headers
+    event = await self._receive_event(timeout=timeout)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 217, in _receive_event
+    data = await self._network_stream.read(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_backends/anyio.py", line 32, in read
+    with map_exceptions(exc_map):
+  File "/opt/homebrew/Cellar/python@3.10/3.10.18_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ReadTimeout
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1529, in request
+    response = await self._client.send(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+  File "/opt/homebrew/Cellar/python@3.10/3.10.18_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ReadTimeout
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/study/rags/llm.py", line 33, in _acall
+    response = await self.client.chat.completions.create(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/resources/chat/completions/completions.py", line 2585, in create
+    return await self._post(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1794, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1547, in request
+    raise APITimeoutError(request=request) from err
+openai.APITimeoutError: Request timed out.
+[2025-12-29 13:26:56,039][llm_provider][ERROR] - LLM error: Request timed out.
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection.py", line 103, in handle_async_request
+    return await self._connection.handle_async_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 136, in handle_async_request
+    raise exc
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 106, in handle_async_request
+    ) = await self._receive_response_headers(**kwargs)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 177, in _receive_response_headers
+    event = await self._receive_event(timeout=timeout)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 217, in _receive_event
+    data = await self._network_stream.read(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_backends/anyio.py", line 32, in read
+    with map_exceptions(exc_map):
+  File "/opt/homebrew/Cellar/python@3.10/3.10.18_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ReadTimeout
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1529, in request
+    response = await self._client.send(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+  File "/opt/homebrew/Cellar/python@3.10/3.10.18_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ReadTimeout
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/study/rags/llm.py", line 33, in _acall
+    response = await self.client.chat.completions.create(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/resources/chat/completions/completions.py", line 2585, in create
+    return await self._post(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1794, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1547, in request
+    raise APITimeoutError(request=request) from err
+openai.APITimeoutError: Request timed out.
+[2025-12-29 13:28:29,160][llm_provider][ERROR] - LLM error: Request timed out.
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection.py", line 103, in handle_async_request
+    return await self._connection.handle_async_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 136, in handle_async_request
+    raise exc
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 106, in handle_async_request
+    ) = await self._receive_response_headers(**kwargs)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 177, in _receive_response_headers
+    event = await self._receive_event(timeout=timeout)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 217, in _receive_event
+    data = await self._network_stream.read(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_backends/anyio.py", line 32, in read
+    with map_exceptions(exc_map):
+  File "/opt/homebrew/Cellar/python@3.10/3.10.18_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ReadTimeout
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1529, in request
+    response = await self._client.send(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+  File "/opt/homebrew/Cellar/python@3.10/3.10.18_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ReadTimeout
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/study/rags/llm.py", line 33, in _acall
+    response = await self.client.chat.completions.create(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/resources/chat/completions/completions.py", line 2585, in create
+    return await self._post(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1794, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1547, in request
+    raise APITimeoutError(request=request) from err
+openai.APITimeoutError: Request timed out.
+[2025-12-29 13:33:38,840][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:33:39,716][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:35:28,435][llm_provider][ERROR] - LLM error: Request timed out.
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/connection.py", line 103, in handle_async_request
+    return await self._connection.handle_async_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 136, in handle_async_request
+    raise exc
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 106, in handle_async_request
+    ) = await self._receive_response_headers(**kwargs)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 177, in _receive_response_headers
+    event = await self._receive_event(timeout=timeout)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_async/http11.py", line 217, in _receive_event
+    data = await self._network_stream.read(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_backends/anyio.py", line 32, in read
+    with map_exceptions(exc_map):
+  File "/opt/homebrew/Cellar/python@3.10/3.10.18_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ReadTimeout
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1529, in request
+    response = await self._client.send(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+  File "/opt/homebrew/Cellar/python@3.10/3.10.18_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ReadTimeout
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/nik.barinov/work/code/study/rags/llm.py", line 33, in _acall
+    response = await self.client.chat.completions.create(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/resources/chat/completions/completions.py", line 2585, in create
+    return await self._post(
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1794, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+  File "/Users/nik.barinov/work/code/py3.10/lib/python3.10/site-packages/openai/_base_client.py", line 1547, in request
+    raise APITimeoutError(request=request) from err
+openai.APITimeoutError: Request timed out.
+[2025-12-29 13:37:35,316][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:37:38,911][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:39:47,670][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:39:49,120][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:42:16,625][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:42:18,154][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:44:41,633][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:44:43,591][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:46:36,150][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:46:37,974][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:49:35,267][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:49:36,755][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:52:18,058][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:52:19,488][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 13:57:51,898][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 13:57:54,528][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 16:08:34,287][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 16:08:34,342][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 16:12:27,759][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 16:12:27,810][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 16:14:44,991][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 16:14:45,034][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 16:45:41,026][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 16:45:41,106][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 16:47:14,346][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 16:47:14,391][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 16:47:41,358][absl][INFO] - Using default tokenizer.
+[2025-12-29 16:49:15,105][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 16:49:15,155][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 16:50:30,461][absl][INFO] - Using default tokenizer.
+[2025-12-29 16:53:11,717][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 16:53:11,768][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 16:54:50,919][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 16:54:51,041][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 16:56:24,543][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 16:56:24,589][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 16:58:34,853][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 16:58:34,900][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:00:21,419][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:00:21,479][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:01:57,921][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:01:57,981][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:04:41,815][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:04:41,867][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:06:06,047][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:06:06,091][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:07:24,402][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:07:24,463][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:08:57,025][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:08:57,074][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:36:14,744][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:36:14,824][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:40:57,345][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:40:57,403][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:42:34,438][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:42:34,496][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:45:55,547][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:45:55,603][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:48:05,296][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:48:05,351][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:49:20,607][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:49:20,661][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:51:41,137][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:51:41,221][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:53:11,957][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:53:12,101][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 17:58:36,795][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 17:58:36,839][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 18:10:07,726][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 18:10:07,786][faiss.loader][INFO] - Successfully loaded faiss.
+[2025-12-29 18:17:18,046][faiss.loader][INFO] - Loading faiss.
+[2025-12-29 18:17:18,100][faiss.loader][INFO] - Successfully loaded faiss.

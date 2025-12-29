@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import Any, List, Tuple
+from typing import Any, Dict, List, Tuple
 
 from pydantic import BaseModel, Field
 
@@ -11,10 +11,12 @@ from .utils import run_async_metric
 
 class ClaimDecompositionInput(BaseModel):
     response: str = Field(..., title="Response")
+    id: int = Field(default=0, title="Number in dataset for saving order", exclude=True)
 
 
 class ClaimDecompositionOutput(BaseModel):
     output: List[str] = Field(..., title="Decomposed Claims")
+    id: int = Field(default=0, title="Number in dataset for saving order")
 
 
 class DecompositionType(str, Enum):
@@ -119,8 +121,9 @@ claim_decomposition_examples: dict[
 
 class ClaimDecompositionPrompt(SimplePydanticPrompt):
     instruction = """
-    Decompose and break down each of the input sentences into one or more standalone factual claims.
+    Decompose and break down each of the input sentences (and any given information) into one or more standalone factual claims.
     Each claim must be independently verifiable.
+    Claim all information from given sentences.
     If the sentence is a specific entity, then use it as complete claim.
     Do NOT hallucinate or add external information.
     Follow the level of atomicity and coverage shown in the examples.
@@ -139,16 +142,16 @@ class ClaimDecompositionPrompt(SimplePydanticPrompt):
 
 
 async def run_claim_decomposition(
-    responses: List[str],
+    responses: List[Tuple[int, str]],
     llm: AsyncLangChainOpenAILLM,
     decomposition_type: DecompositionType = DecompositionType.HIGH_ATOMICITY_HIGH_COVERAGE,
 ) -> List[List[str]]:
-    inputs = [ClaimDecompositionInput(response=r) for r in responses]
+    inputs = [ClaimDecompositionInput(id=i, response=r) for i, r in responses]
 
     class _Prompt(ClaimDecompositionPrompt):
         def __init__(self):
             super().__init__(decomposition_type)
 
     outputs: List[ClaimDecompositionOutput] = await run_async_metric(_Prompt, inputs, llm)
-
-    return [o.output for o in outputs]
+    sorted_outputs = sorted(outputs, key=lambda x: x.id)
+    return [o.output for o in sorted_outputs]

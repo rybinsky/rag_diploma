@@ -1,5 +1,4 @@
 import json
-import re
 from typing import Any, Dict, List, Tuple
 
 from pydantic import BaseModel
@@ -23,17 +22,20 @@ class SimplePydanticPrompt:
             )
             + ("\n\nInput:\n" + input.model_dump_json())
         )
-        print(prompt)
+        # print("PROMPT:\n")
+        # print(prompt)
         raw: str = await llm._acall(prompt)
-        print("RAW: ", raw)
-        raw_clean = raw.strip()
-        raw_clean = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_clean, flags=re.DOTALL)
+        # print("RAW->> ", raw, "  <--- END RAW")
+        json_part = raw[raw.find("{") : raw.rfind("}") + 1]
+        # print(json_part)
         try:
-            data: Dict[str, Any] = json.loads(raw_clean)
+            data: Dict[str, Any] = json.loads(json_part)
         except json.JSONDecodeError:
             data = {"output": []}
-
+        # print(data)
         if "output" not in data:
             data["output"] = []
-
+        # print("END\n")
+        if hasattr(input, "id"):
+            data["id"] = input.id
         return self.output_model.model_validate(data)

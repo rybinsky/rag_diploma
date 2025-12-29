@@ -84,8 +84,10 @@ async def run_context_precision(
     dataset: List[Dict[str, Any]],
     llm: AsyncLangChainOpenAILLM,
     *,
-    unit_mode: AnswerUnitMode = AnswerUnitMode.CLAIMS,
+    unit_mode: AnswerUnitMode = AnswerUnitMode.RAW,
     decomposition_type: DecompositionType = (DecompositionType.HIGH_ATOMICITY_HIGH_COVERAGE),
+    concurrency: int = 16,
+    **kwargs
 ) -> float:
     """
     dataset item:
@@ -113,11 +115,7 @@ async def run_context_precision(
         for d, units in zip(dataset, units_per_sample)
     ]
 
-    outputs: List[ContextPrecisionOutput] = await run_async_metric(
-        ContextPrecisionPrompt,
-        inputs,
-        llm,
-    )
+    outputs: List[ContextPrecisionOutput] = await run_async_metric(ContextPrecisionPrompt, inputs, llm, concurrency)
 
     scores: List[float] = [
         (sum(c.attributed for c in out.output) / len(out.output) if out.output else 0.0) for out in outputs

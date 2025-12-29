@@ -7,6 +7,17 @@ defaults:
 
 rag: vanilla
 
+concurrency: 1
+unit_mode: claims
+retrieve_k: 5
+rouge_type: rougeL
+
+metrics:
+  # - context_precision
+  - context_recall
+  # - rouge_score
+
+
 hydra:
   run:
     dir: .

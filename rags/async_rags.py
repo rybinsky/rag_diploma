@@ -30,7 +30,7 @@ class LLMRouter:
 
 class AsyncVanillaRAG:
     def __init__(
-        self, llm: AsyncLangChainOpenAILLM, retriever: HybridRetriever, dataset: BaseDataset, concurrency: int = 4
+        self, llm: AsyncLangChainOpenAILLM, retriever: HybridRetriever, dataset: BaseDataset, concurrency: int = 16
     ):
         self.retriever = retriever
         self.dataset = dataset
@@ -76,7 +76,7 @@ class AsyncVanillaRAG:
             }
 
     async def _evaluate_async(self) -> List[Dict[str, Any]]:
-        tasks = [self._evaluate_one(q) for q in self.dataset.questions_answers[:2]]
+        tasks = [self._evaluate_one(q) for q in self.dataset.questions_answers[:10]]
 
         return await tqdm_asyncio.gather(
             *tasks,

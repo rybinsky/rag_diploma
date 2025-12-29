@@ -30,7 +30,7 @@ async def extract_answer_units(
         return [split_into_sentences(d["response"]) for d in dataset]
 
     if unit_mode == AnswerUnitMode.CLAIMS:
-        responses = [d["response"] for d in dataset]
+        responses = [(i, d["response"]) for i, d in enumerate(dataset)]
         return await run_claim_decomposition(
             responses,
             llm,

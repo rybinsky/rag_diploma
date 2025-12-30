@@ -1,4 +1,6 @@
 import asyncio
+import json
+from pathlib import Path
 
 import hydra
 from hydra.utils import instantiate
@@ -11,11 +13,9 @@ from rags import (
     BaseEmbeddings,
     BaseVectorStore,
     HybridRetriever,
-    documents,
-    mmr_reranker,
 )
 from rags.metrics import run_context_precision, run_context_recall, run_rouge
-from rags.utils import setup_logging
+from rags.utils import iterate_params, mmr_reranker, setup_logging
 
 logger = setup_logging("main")
 
@@ -25,39 +25,6 @@ METRICS = {"context_precision": run_context_precision, "context_recall": run_con
 
 @hydra.main(config_path="config", config_name="rag", version_base="1.1")
 def main(cfg: DictConfig) -> None:
-    logger.info(cfg)
-
-    embeddings: BaseEmbeddings = instantiate(cfg.embeddings)
-
-    for doc in documents:
-        doc.metadata["embedding"] = embeddings.embed_query(doc.page_content)
-
-    vector_store: BaseVectorStore = instantiate(cfg.vector_store, embeddings=embeddings)
-
-    retriever = HybridRetriever(
-        vector_store=vector_store,
-        k=3,
-        reranker=mmr_reranker,
-        bm25_corpus=documents,
-    )
-
-    logger.info(vector_store)
-    vector_store.add_documents(documents=documents)
-    results = vector_store.similarity_search(
-        "LangChain provides abstractions to make working with LLMs easy",
-        k=3,
-        filter={"source": "tweet"},
-    )
-    for res in results:
-        print(f"* {res.page_content} [{res.metadata['source']}]")
-    print("-------------------------------------------------------------")
-    results = retriever._get_relevant_documents("LangChain provides abstractions to make working with LLMs easy")
-    for res in results:
-        print(f"* {res.page_content} [{res.metadata['source']}]")
-
-
-@hydra.main(config_path="config", config_name="rag", version_base="1.1")
-def evaluate(cfg: DictConfig) -> None:
     if cfg.rag == "vanilla":
         logger.info(f"Starting evaluating {cfg.rag} rag")
 
@@ -66,7 +33,6 @@ def evaluate(cfg: DictConfig) -> None:
         logger.info("Dataset instantiated")
 
         embeddings: BaseEmbeddings = instantiate(cfg.embeddings)
-        logger.info("Embeddings instantiated")
 
         logger.info("Preparing dataset")
         dataset.prepare(embeddings)
@@ -79,49 +45,58 @@ def evaluate(cfg: DictConfig) -> None:
         logger.info("Context embeddings are in the vector store")
 
         llm: AsyncLangChainOpenAILLM = instantiate(cfg.llm)
-        logger.info("LLM instantiated")
 
-        retriever = HybridRetriever(
-            vector_store=vector_store,
-            k=cfg.retrieve_k,
-            reranker=mmr_reranker,
-        )
-        logger.info("Retriever instantiated")
+        logger.info("Evaluating grid:")
+        result_dict = {
+            "dataset": cfg.dataset.path,
+            "llm": cfg.llm.model_name,
+            "concurrency": cfg.concurrency,
+            "results": [],
+        }
 
-        rag = AsyncVanillaRAG(llm=llm, retriever=retriever, dataset=dataset, concurrency=cfg.concurrency)
-        logger.info("VanillaRAG instantiated")
+        for params in iterate_params(cfg.params_grid):
+            current_results = params.copy()
+            # retrieve params
+            retrieve_k = params.get("retrieve_k", None)
+            unit_mode = params.get("unit_mode", None)
+            use_reranker = params.get("use_reranker", False)
 
-        results = rag.evaluate()
-        print(results)
-        # context_precision_results = asyncio.run(
-        #     run_context_precision(dataset=results, llm=llm, concurrency=cfg.concurrency, unit_mode=cfg.unit_mode)
-        # )
-        # # print(context_precision_results)
-        # context_recall_results = asyncio.run(
-        #     run_context_recall(dataset=results, llm=llm, concurrency=cfg.concurrency, unit_mode=cfg.unit_mode)
-        # )
-        # print(context_recall_results)
-        # print(context_precision_results)
-
-        result_dict = {"dataset": cfg.dataset.path, "unit_mode": cfg.unit_mode, "llm": cfg.llm.model_name}
-
-        for metric in cfg.metrics:
-            metric_result = asyncio.run(
-                METRICS[metric](
-                    dataset=results,
-                    llm=llm,
-                    concurrency=cfg.concurrency,
-                    unit_mode=cfg.unit_mode,
-                    rouge_type=cfg.rouge_type,
-                )
+            # parametrized retriever
+            retriever = HybridRetriever(
+                vector_store=vector_store,
+                k=retrieve_k,
+                reranker=mmr_reranker if use_reranker else None,
             )
-            result_dict.update({metric: metric_result})
 
-        logger.info(result_dict)
+            rag = AsyncVanillaRAG(llm=llm, retriever=retriever, dataset=dataset, concurrency=cfg.concurrency)
+
+            results, profiling = rag.evaluate()
+            current_results.update(profiling)
+
+            for metric in cfg.metrics:
+                metric_result = asyncio.run(
+                    METRICS[metric](
+                        dataset=results,
+                        llm=llm,
+                        concurrency=cfg.concurrency,
+                        unit_mode=unit_mode,
+                        rouge_type=cfg.rouge_type,
+                    )
+                )
+                current_results.update({metric: metric_result})
+
+            logger.info(f"Finished evaluating for {params}")
+
+            result_dict["results"].append(current_results)
+
+        logger.info("Results:\n%s", json.dumps(result_dict, indent=2, ensure_ascii=False))
+
+        out_path = Path(cfg.dataset.path).parent / f"{cfg.rag}.json"
+        with out_path.open("w", encoding="utf-8") as f:
+            json.dump(result_dict, f, ensure_ascii=False, indent=2)
     else:
         raise ValueError(f"Unimplemented or incorrect method: {cfg.name}, please check it")
 
 
 if __name__ == "__main__":
-    # main()
-    evaluate()
+    main()

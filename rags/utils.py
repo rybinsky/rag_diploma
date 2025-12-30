@@ -2,8 +2,10 @@ import logging
 import os
 import re
 import warnings
+from functools import partial
+from itertools import product
 from logging import Logger
-from typing import List
+from typing import Dict, List
 
 import numpy as np
 from langchain_core.documents import Document
@@ -12,20 +14,15 @@ from langchain_core.documents import Document
 def setup_logging(name: str) -> Logger:
     warnings.filterwarnings("ignore")
 
-    logging.getLogger("hydra").setLevel(logging.CRITICAL)
-    logging.getLogger("hydra.core").setLevel(logging.CRITICAL)
-
-    logging.getLogger().handlers.clear()
-
     logger = logging.getLogger(name)
     logger.setLevel(logging.INFO)
 
-    handler = logging.StreamHandler()
-    handler.setFormatter(logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s"))
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s"))
+        logger.addHandler(handler)
 
-    logger.addHandler(handler)
     logger.propagate = False
-
     return logger
 
 
@@ -36,6 +33,12 @@ def detect_gpu_count() -> int:
         return 1
 
     return len(env.split(","))
+
+
+def iterate_params(grid: dict):
+    keys = list(grid)
+    for combo in product(*(grid[k] for k in keys)):
+        yield dict(zip(keys, combo))
 
 
 def normalize_text(text: str) -> str:
@@ -81,3 +84,42 @@ def mmr_reranker(docs: List[Document], query: str, lambda_param: float = 0.5) ->
 
 def format_docs(relevant_docs: List[Document]) -> str:
     return "\n".join(doc.page_content for doc in relevant_docs)
+
+
+def compute_percentiles(
+    data: List[float],
+    percentiles=(50, 90, 95, 99),
+) -> Dict[int, float]:
+    if not data:
+        return {p: 0.0 for p in percentiles}
+
+    arr = np.asarray(data, dtype=np.float64)
+    values = np.percentile(arr, percentiles)
+    return dict(zip(percentiles, values))
+
+
+def build_profiling_result(*, elapsed: float, timing, ndigits: int = 3) -> dict:
+    llm_stats = compute_percentiles(timing.llm_times)
+    ret_stats = compute_percentiles(timing.retriever_times)
+
+    avg_llm = float(np.mean(timing.llm_times)) if timing.llm_times else 0.0
+    avg_ret = float(np.mean(timing.retriever_times)) if timing.retriever_times else 0.0
+    round_n = partial(round, ndigits=ndigits)
+    return {
+        "total_samples": timing.total_tasks,
+        "total_time_s": round_n(elapsed),
+        "llm_latency": {
+            "avg_s": round_n(avg_llm),
+            "p50_s": round_n(llm_stats.get(50, 0.0)),
+            "p90_s": round_n(llm_stats.get(90, 0.0)),
+            "p95_s": round_n(llm_stats.get(95, 0.0)),
+            "p99_s": round_n(llm_stats.get(99, 0.0)),
+        },
+        "retriever_latency": {
+            "avg_s": round_n(avg_ret),
+            "p50_s": round_n(ret_stats.get(50, 0.0)),
+            "p90_s": round_n(ret_stats.get(90, 0.0)),
+            "p95_s": round_n(ret_stats.get(95, 0.0)),
+            "p99_s": round_n(ret_stats.get(99, 0.0)),
+        },
+    }

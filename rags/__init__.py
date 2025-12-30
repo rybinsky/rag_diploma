@@ -4,7 +4,7 @@ from .dummy_data import documents, uuids
 from .embeddings import BaseEmbeddings, OpenAIEmbeddings
 from .llm import AsyncLangChainOpenAILLM
 from .rags import VanillaRAG
-from .retrievers import HybridRetriever, mmr_reranker
+from .retrievers import HybridRetriever
 from .text_splitters import NoOpTextSplitter
-from .utils import setup_logging
+from .utils import mmr_reranker, setup_logging
 from .vector_stores import BaseVectorStore, FAISSStore, InMemoryStore

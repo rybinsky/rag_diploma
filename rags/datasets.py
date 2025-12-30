@@ -53,7 +53,7 @@ class BaseDataset(ABC):
 
 
 class WikiMultihopQADataset(BaseDataset):
-    def _load(self) -> None:
+    def _load(self) -> pd.DataFrame:
         data = pd.read_parquet(self.path)
         logger.info(f"Data from '{self.path}' successfully loaded")
         return data

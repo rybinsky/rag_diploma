@@ -7,15 +7,23 @@ defaults:
 
 rag: vanilla
 
-concurrency: 1
-unit_mode: claims
-retrieve_k: 15
+concurrency: 8
+
 rouge_type: rougeL
 
 metrics:
   - context_precision
-  # - context_recall
-  # - rouge_score
+  - context_recall
+  - rouge_score
+
+params_grid:
+  retrieve_k: [5, 10, 15, 20, 25]
+  unit_mode:
+    - raw
+    - sentences
+    - claims
+  use_reranker: [true, false]
+
 
 
 hydra:

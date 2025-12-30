@@ -90,7 +90,7 @@ async def run_context_precision(
         "reference": str
     }
     """
-
+    dataset = sorted(dataset, key=lambda x: x["id"])
     units_per_sample = await extract_answer_units(
         dataset,
         llm,
@@ -100,7 +100,7 @@ async def run_context_precision(
 
     inputs: List[ContextPrecisionInput] = [
         ContextPrecisionInput(context="\n".join(d["retrieved_contexts"]), response=units.output, id=d["id"])
-        for d, units in zip(sorted(dataset, key=lambda x: x["id"]), units_per_sample)
+        for d, units in zip(dataset, units_per_sample)
     ]
     # print("INPUTS: ", inputs)
     outputs: List[ContextPrecisionOutput] = await run_async_metric(ContextPrecisionPrompt, inputs, llm, concurrency)

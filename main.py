@@ -1,8 +1,3 @@
-import os
-
-os.environ["HF_ENDPOINT"] = "http://huggingface.proxy"
-os.environ["HF_HUB_DISABLE_XET"] = "1"
-
 import asyncio
 import json
 from pathlib import Path

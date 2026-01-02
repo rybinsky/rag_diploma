@@ -7,17 +7,18 @@ defaults:
 
 rag: vanilla
 
-concurrency: 8
+concurrency: 48
 
 rouge_type: rougeL
 
 metrics:
-  - context_precision
+  - faithfulness
   - context_recall
+  - context_precision
   - rouge_score
 
 params_grid:
-  retrieve_k: [5, 10, 15, 20, 25]
+  retrieve_k: [5, 15, 25]
   unit_mode:
     - raw
     - sentences
@@ -25,9 +26,7 @@ params_grid:
   use_reranker: [true, false]
 
 
-
 hydra:
   run:
     dir: .
   output_subdir: null
-

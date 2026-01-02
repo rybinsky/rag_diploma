@@ -36,7 +36,7 @@ class OpenAIEmbeddings(BaseEmbeddings):
         api_key: str,
         model_name: str,
         max_tokens: int = 500,
-        timeout_sec: int = 20,
+        timeout_sec: int = 10,
     ) -> None:
         super().__init__()
 

@@ -1,4 +1,4 @@
 _target_: rags.WikiMultihopQADataset
 path: datasets/2WikiMultihopQA/dev.parquet
-embeds_path: datasets/2WikiMultihopQA/dev_embedded_1000.pkl
-qa_path: datasets/2WikiMultihopQA/dev_qa_1000.pkl
+embeds_path: datasets/2WikiMultihopQA/dev_embedded.pkl
+qa_path: datasets/2WikiMultihopQA/dev_qa.pkl

@@ -11,19 +11,19 @@ from .common import BaseIOModel, ContextClassification, SimplePydanticPrompt, ru
 
 class ContextPrecisionInput(BaseIOModel):
     context: str = Field(..., description="Retrieved context passages")
-    response: List[str] = Field(..., description="Statements extracted from the answer")
+    ground_truth: List[str] = Field(..., description="Statements extracted from the ground truth answer")
 
 
-class ContextPrecisionOutput(BaseIOModel):
+class ContextPrecisionIOutput(BaseIOModel):
     output: List[ContextClassification]
 
 
-class ContextPrecisionPrompt(SimplePydanticPrompt):
+class ContextPrecisionIPrompt(SimplePydanticPrompt):
     input_model = ContextPrecisionInput
-    output_model = ContextPrecisionOutput
+    output_model = ContextPrecisionIOutput
 
     instruction = """
-    Given a context, and a list of response statements,
+    Given a context, and a list of ground truth statements,
     determine whether each statement is supported by the context.
 
     Use:
@@ -45,12 +45,12 @@ class ContextPrecisionPrompt(SimplePydanticPrompt):
                     "The 2022 ICC Men's T20 World Cup was held in Australia. "
                     "England defeated Pakistan in the final to win their second title."
                 ),
-                response=[
+                ground_truth=[
                     "England won the 2022 ICC Men's T20 World Cup.",
                     "The tournament was held in India.",
                 ],
             ),
-            ContextPrecisionOutput(
+            ContextPrecisionIOutput(
                 output=[
                     ContextClassification(
                         statement="England won the 2022 ICC Men's T20 World Cup.",
@@ -91,19 +91,20 @@ async def run_context_precision(
     }
     """
     dataset = sorted(dataset, key=lambda x: x["id"])
+    qa = "{user_input} - {reference}"
     units_per_sample = await extract_answer_units(
-        dataset,
+        [{"response": qa.format(user_input=d["user_input"], reference=d["reference"]), "id": d["id"]} for d in dataset],
         llm,
         unit_mode,
         decomposition_type,
     )
 
     inputs: List[ContextPrecisionInput] = [
-        ContextPrecisionInput(context="\n".join(d["retrieved_contexts"]), response=units.output, id=d["id"])
+        ContextPrecisionInput(context="\n".join(d["retrieved_contexts"]), ground_truth=units.output, id=d["id"])
         for d, units in zip(dataset, units_per_sample)
     ]
     # print("INPUTS: ", inputs)
-    outputs: List[ContextPrecisionOutput] = await run_async_metric(ContextPrecisionPrompt, inputs, llm, concurrency)
+    outputs: List[ContextPrecisionIOutput] = await run_async_metric(ContextPrecisionIPrompt, inputs, llm, concurrency)
     # print("OUTPUTS: ", outputs)
     scores: List[float] = [
         (sum(c.attributed for c in out.output) / len(out.output) if out.output else 0.0) for out in outputs

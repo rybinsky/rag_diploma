@@ -1,3 +1,8 @@
+import os
+
+os.environ["HF_ENDPOINT"] = "http://huggingface.proxy"
+os.environ["HF_HUB_DISABLE_XET"] = "1"
+
 import asyncio
 import json
 from pathlib import Path
@@ -14,13 +19,18 @@ from rags import (
     BaseVectorStore,
     HybridRetriever,
 )
-from rags.metrics import run_context_precision, run_context_recall, run_rouge
+from rags.metrics import run_context_precision, run_context_recall, run_faithfulness, run_rouge
 from rags.utils import iterate_params, mmr_reranker, setup_logging
 
 logger = setup_logging("main")
 
 
-METRICS = {"context_precision": run_context_precision, "context_recall": run_context_recall, "rouge_score": run_rouge}
+METRICS = {
+    "faithfulness": run_faithfulness,
+    "context_recall": run_context_recall,
+    "context_precision": run_context_precision,
+    "rouge_score": run_rouge,
+}
 
 
 @hydra.main(config_path="config", config_name="rag", version_base="1.1")
@@ -89,11 +99,11 @@ def main(cfg: DictConfig) -> None:
 
             result_dict["results"].append(current_results)
 
-        logger.info("Results:\n%s", json.dumps(result_dict, indent=2, ensure_ascii=False))
+            logger.info("Results:\n%s", json.dumps(result_dict, indent=2, ensure_ascii=False))
 
-        out_path = Path(cfg.dataset.path).parent / f"{cfg.rag}.json"
-        with out_path.open("w", encoding="utf-8") as f:
-            json.dump(result_dict, f, ensure_ascii=False, indent=2)
+            out_path = Path(cfg.dataset.path).parent / f"{cfg.rag}.json"
+            with out_path.open("w", encoding="utf-8") as f:
+                json.dump(result_dict, f, ensure_ascii=False, indent=2)
     else:
         raise ValueError(f"Unimplemented or incorrect method: {cfg.name}, please check it")
 

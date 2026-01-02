@@ -1,0 +1,112 @@
+from typing import Any, Dict, List
+
+from pydantic import BaseModel, Field
+
+from rags import AsyncLangChainOpenAILLM
+
+from .answer_units import AnswerUnitMode, extract_answer_units
+from .claim_decomposition import DecompositionType
+from .common import BaseIOModel, ContextClassification, SimplePydanticPrompt, run_async_metric
+
+
+class FaithfulnessInput(BaseIOModel):
+    context: str = Field(..., description="Retrieved context passages")
+    response: List[str] = Field(..., description="Statements extracted from the answer")
+
+
+class FaithfulnessOutput(BaseIOModel):
+    output: List[ContextClassification]
+
+
+class FaithfulnessPrompt(SimplePydanticPrompt):
+    input_model = FaithfulnessInput
+    output_model = FaithfulnessOutput
+
+    instruction = """
+    Given a context, and a list of response statements,
+    determine whether each statement is supported by the context.
+
+    Use:
+    - 1 if supported
+    - 0 if not supported
+
+    Return ONLY valid JSON:
+    {
+        "output": [
+            {"statement": "...", "reason": "...", "attributed": 0 or 1}
+        ]
+    }
+    """.strip()
+
+    examples: List[Any] = [
+        (
+            FaithfulnessInput(
+                context=(
+                    "The 2022 ICC Men's T20 World Cup was held in Australia. "
+                    "England defeated Pakistan in the final to win their second title."
+                ),
+                response=[
+                    "England won the 2022 ICC Men's T20 World Cup.",
+                    "The tournament was held in India.",
+                ],
+            ),
+            FaithfulnessOutput(
+                output=[
+                    ContextClassification(
+                        statement="England won the 2022 ICC Men's T20 World Cup.",
+                        reason=(
+                            "The context explicitly states that England defeated Pakistan "
+                            "in the final to win the tournament."
+                        ),
+                        attributed=1,
+                    ),
+                    ContextClassification(
+                        statement="The tournament was held in India.",
+                        reason=("The context says the tournament was held in Australia, not India."),
+                        attributed=0,
+                    ),
+                ]
+            ),
+        )
+    ]
+
+
+async def run_faithfulness(
+    dataset: List[Dict[str, Any]],
+    llm: AsyncLangChainOpenAILLM,
+    *,
+    unit_mode: AnswerUnitMode = AnswerUnitMode.RAW,
+    decomposition_type: DecompositionType = (DecompositionType.HIGH_ATOMICITY_HIGH_COVERAGE),
+    concurrency: int = 16,
+    **kwargs
+) -> float:
+    """
+    dataset item:
+    {
+        "id": str
+        "user_input": str,
+        "retrieved_contexts": List[str],
+        "response": str,
+        "reference": str
+    }
+    """
+    dataset = sorted(dataset, key=lambda x: x["id"])
+    units_per_sample = await extract_answer_units(
+        dataset,
+        llm,
+        unit_mode,
+        decomposition_type,
+    )
+
+    inputs: List[FaithfulnessInput] = [
+        FaithfulnessInput(context="\n".join(d["retrieved_contexts"]), response=units.output, id=d["id"])
+        for d, units in zip(dataset, units_per_sample)
+    ]
+    # print("INPUTS: ", inputs)
+    outputs: List[FaithfulnessOutput] = await run_async_metric(FaithfulnessPrompt, inputs, llm, concurrency)
+    # print("OUTPUTS: ", outputs)
+    scores: List[float] = [
+        (sum(c.attributed for c in out.output) / len(out.output) if out.output else 0.0) for out in outputs
+    ]
+    # print(scores)
+    return sum(scores) / len(scores)

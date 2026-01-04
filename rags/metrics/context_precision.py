@@ -1,6 +1,6 @@
 from typing import Any, Dict, List
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from rags import AsyncLangChainOpenAILLM
 
@@ -103,11 +103,11 @@ async def run_context_precision(
         ContextPrecisionInput(context="\n".join(d["retrieved_contexts"]), ground_truth=units.output, id=d["id"])
         for d, units in zip(dataset, units_per_sample)
     ]
-    # print("INPUTS: ", inputs)
+
     outputs: List[ContextPrecisionIOutput] = await run_async_metric(ContextPrecisionIPrompt, inputs, llm, concurrency)
-    # print("OUTPUTS: ", outputs)
+
     scores: List[float] = [
         (sum(c.attributed for c in out.output) / len(out.output) if out.output else 0.0) for out in outputs
     ]
-    # print(scores)
+
     return sum(scores) / len(scores)

@@ -1,7 +1,9 @@
+import asyncio
 import logging
 import os
 import re
 import warnings
+from dataclasses import dataclass, field
 from functools import partial
 from itertools import product
 from logging import Logger
@@ -9,6 +11,37 @@ from typing import Dict, List
 
 import numpy as np
 from langchain_core.documents import Document
+
+from .llm import AsyncLangChainOpenAILLM
+
+
+class LLMRouter:
+    def __init__(self, llms: List[AsyncLangChainOpenAILLM]):
+        if not llms:
+            raise ValueError("LLMRouter requires at least one llm")
+        self.llms = llms
+        self.idx = 0
+        self.lock = asyncio.Lock()
+
+    async def get(self) -> AsyncLangChainOpenAILLM:
+        async with self.lock:
+            llm = self.llms[self.idx]
+            self.idx = (self.idx + 1) % len(self.llms)
+            return llm
+
+
+@dataclass
+class TimingStats:
+    retriever_times: List[float] = field(default_factory=list)
+    llm_times: List[float] = field(default_factory=list)
+    total_tasks: int = 0
+    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+
+    async def add(self, retriever_t: float, llm_t: float):
+        async with self.lock:
+            self.retriever_times.append(retriever_t)
+            self.llm_times.append(llm_t)
+            self.total_tasks += 1
 
 
 def setup_logging(name: str) -> Logger:

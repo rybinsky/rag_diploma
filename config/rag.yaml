@@ -5,9 +5,10 @@ defaults:
   - embeddings: openai_client
   - dataset: wikimultihop
 
-rag: vanilla
+rag: agentic
+# rag: vanilla
 
-concurrency: 48
+concurrency: 4
 
 rouge_type: rougeL
 
@@ -18,12 +19,12 @@ metrics:
   - rouge_score
 
 params_grid:
-  retrieve_k: [5, 15, 25]
+  retrieve_k: [5]
   unit_mode:
-    - raw
+    # - raw
     - sentences
-    - claims
-  use_reranker: [true, false]
+    # - claims
+  use_reranker: [true]
 
 
 hydra:

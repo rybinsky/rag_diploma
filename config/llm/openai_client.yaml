@@ -1,4 +1,4 @@
 _target_: rags.AsyncLangChainOpenAILLM
-base_url: http://llm-qwen3vl-30b.llm-ucp.svc.cluster.local:80/v1
+base_url: http://localhost:8765/v1
 api_key: EMPTY
 model_name: Qwen/Qwen3-VL-30B-A3B-Instruct

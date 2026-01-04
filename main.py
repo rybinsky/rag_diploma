@@ -7,6 +7,7 @@ from hydra.utils import instantiate
 from omegaconf import DictConfig
 
 from rags import (
+    AsyncAgenticRAG,
     AsyncLangChainOpenAILLM,
     AsyncVanillaRAG,
     BaseDataset,
@@ -30,7 +31,7 @@ METRICS = {
 
 @hydra.main(config_path="config", config_name="rag", version_base="1.1")
 def main(cfg: DictConfig) -> None:
-    if cfg.rag == "vanilla":
+    if cfg.rag in ("vanilla", "agentic"):
         logger.info(f"Starting evaluating {cfg.rag} rag")
 
         logger.info(f"Instantiating dataset from {cfg.dataset.path}")
@@ -51,20 +52,33 @@ def main(cfg: DictConfig) -> None:
 
         llm: AsyncLangChainOpenAILLM = instantiate(cfg.llm)
 
+        # Optional planner LLM (for agentic). If missing in config -> use generator llm
+        planner_llm = None
+        if cfg.rag == "agentic":
+            planner_llm = instantiate(cfg.llm)
+
         logger.info("Evaluating grid:")
         result_dict = {
             "dataset": cfg.dataset.path,
             "llm": cfg.llm.model_name,
             "concurrency": cfg.concurrency,
+            "rag": cfg.rag,
             "results": [],
         }
+        if cfg.rag == "agentic":
+            result_dict["planner_llm"] = cfg.llm.model_name
 
         for params in iterate_params(cfg.params_grid):
             current_results = params.copy()
+
             # retrieve params
             retrieve_k = params.get("retrieve_k", None)
             unit_mode = params.get("unit_mode", None)
             use_reranker = params.get("use_reranker", False)
+
+            # agentic params (optional)
+            top_k = params.get("top_k", retrieve_k or 5)
+            max_iterations = params.get("max_iterations", 8)
 
             # parametrized retriever
             retriever = HybridRetriever(
@@ -73,7 +87,23 @@ def main(cfg: DictConfig) -> None:
                 reranker=mmr_reranker if use_reranker else None,
             )
 
-            rag = AsyncVanillaRAG(llm=llm, retriever=retriever, dataset=dataset, concurrency=cfg.concurrency)
+            if cfg.rag == "vanilla":
+                rag = AsyncVanillaRAG(
+                    llm=llm,
+                    retriever=retriever,
+                    dataset=dataset,
+                    concurrency=cfg.concurrency,
+                )
+            else:
+                rag = AsyncAgenticRAG(
+                    llm=llm,
+                    retriever=retriever,
+                    dataset=dataset,
+                    concurrency=cfg.concurrency,
+                    planner_llm=planner_llm,
+                    top_k=top_k,
+                    max_iterations=max_iterations,
+                )
 
             results, profiling = rag.evaluate()
             current_results.update(profiling)
@@ -100,7 +130,7 @@ def main(cfg: DictConfig) -> None:
             with out_path.open("w", encoding="utf-8") as f:
                 json.dump(result_dict, f, ensure_ascii=False, indent=2)
     else:
-        raise ValueError(f"Unimplemented or incorrect method: {cfg.name}, please check it")
+        raise ValueError(f"Unimplemented or incorrect method: {cfg.rag}, please check it")
 
 
 if __name__ == "__main__":

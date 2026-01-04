@@ -82,7 +82,7 @@ async def run_async_metric(
 
     for f in tqdm_asyncio.as_completed(tasks, total=len(tasks), desc="Running metric"):
         await f
-    # print(results)
+
     return sorted(results, key=lambda x: x.id)
 
 

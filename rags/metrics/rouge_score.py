@@ -3,7 +3,7 @@ from typing import Any, Dict, List
 from pydantic import BaseModel, Field
 from rouge_score import rouge_scorer
 
-from .common import BaseIOModel, SimplePydanticPrompt, run_async_metric
+from .common import BaseIOModel, SimplePydanticPrompt
 
 
 class RougeInput(BaseIOModel):

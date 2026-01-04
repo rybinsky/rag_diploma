@@ -13,36 +13,9 @@ from .datasets import BaseDataset
 from .llm import AsyncLangChainOpenAILLM
 from .prompts import DEFAULT_TMPLT
 from .retrievers import HybridRetriever
-from .utils import build_profiling_result, detect_gpu_count, format_docs, setup_logging
+from .utils import LLMRouter, TimingStats, build_profiling_result, detect_gpu_count, format_docs, setup_logging
 
 logger = setup_logging("rags")
-
-
-class LLMRouter:
-    def __init__(self, llms: List[AsyncLangChainOpenAILLM]):
-        self.llms = llms
-        self.idx = 0
-        self.lock = asyncio.Lock()
-
-    async def get(self) -> AsyncLangChainOpenAILLM:
-        async with self.lock:
-            llm = self.llms[self.idx]
-            self.idx = (self.idx + 1) % len(self.llms)
-            return llm
-
-
-@dataclass
-class TimingStats:
-    retriever_times: List[float] = field(default_factory=list)
-    llm_times: List[float] = field(default_factory=list)
-    total_tasks: int = 0
-    lock: asyncio.Lock = asyncio.Lock()
-
-    async def add(self, retriever_t: float, llm_t: float):
-        async with self.lock:
-            self.retriever_times.append(retriever_t)
-            self.llm_times.append(llm_t)
-            self.total_tasks += 1
 
 
 class AsyncVanillaRAG:

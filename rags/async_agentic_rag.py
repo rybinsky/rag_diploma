@@ -283,8 +283,8 @@ class AsyncAgenticRAG:
         concurrency: int = 8,
         planner_llm: Optional[AsyncLangChainOpenAILLM] = None,
         top_k: int = 5,
-        max_iterations: int = 8,
-        verbose: bool = False,  # <<< NEW
+        max_iterations: int = 5,
+        verbose: bool = True,  # <<< NEW
     ):
         self.concurrency = concurrency
         self.retriever = retriever
@@ -371,25 +371,6 @@ class AsyncAgenticRAG:
             return out.content if hasattr(out, "content") else str(out)
 
         @tool
-        async def reranker(documents: str, question_text: str) -> str:
-            """Re-rank documents by relevance to the question (no new facts)."""
-            nonlocal llm_time_acc
-
-            self._dbg(f"[RERANK {qid}] start")
-            self._dbg(f"[RERANK {qid}] waiting LLM semaphore")
-
-            async with self.llm_semaphore:
-                llm = await self.generator_router.get()
-                p0 = time.perf_counter()
-                prompt = RERANK_PROMPT.format(question=question_text, documents=documents)
-                out = await llm.ainvoke(prompt)
-                p1 = time.perf_counter()
-
-            llm_time_acc += p1 - p0
-            self._dbg(f"[RERANK {qid}] done t={p1 - p0:.2f}s")
-            return out.content if hasattr(out, "content") else str(out)
-
-        @tool
         async def summarizer(text: str) -> str:
             """Summarize text keeping only essential factual info (no new facts)."""
             nonlocal llm_time_acc
@@ -408,7 +389,7 @@ class AsyncAgenticRAG:
             self._dbg(f"[SUM {qid}] done t={p1 - p0:.2f}s")
             return out.content if hasattr(out, "content") else str(out)
 
-        tools = [query_rewriter, retriever_tool, reranker, summarizer]
+        tools = [query_rewriter, retriever_tool, summarizer]
 
         self._dbg(f"[Q {qid}] waiting planner LLM")
         planner = await self.planner_router.get()
@@ -492,7 +473,7 @@ class AsyncAgenticRAG:
         self._dbg(f"[ASYNC] start _evaluate_async total={total}")
 
         tasks = []
-        for q in self.dataset.questions_answers[:50]:
+        for q in self.dataset.questions_answers[:15]:
             self._dbg(f"[ASYNC] create task id={q['id']}")
             tasks.append(self._evaluate_one(q))
 

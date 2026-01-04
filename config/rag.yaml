@@ -8,7 +8,7 @@ defaults:
 rag: agentic
 # rag: vanilla
 
-concurrency: 4
+concurrency: 1
 
 rouge_type: rougeL
 
@@ -21,8 +21,8 @@ metrics:
 params_grid:
   retrieve_k: [5]
   unit_mode:
-    # - raw
-    - sentences
+    - raw
+    # - sentences
     # - claims
   use_reranker: [true]
 

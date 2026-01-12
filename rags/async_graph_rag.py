@@ -9,14 +9,15 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from tqdm.asyncio import tqdm_asyncio
 
-from .datasets import BaseDataset
-from .graphrag.configs import (
+from rags.graphrag import (
     GraphRAGLocalConfig,
     PerIdGraphRAGIndexConfig,
+    PerIdGraphRAGIndexManager,
+    _GraphRAGLocalContextBuilder,
+    extract_retrieved_contexts,
 )
-from .graphrag.index_manager import PerIdGraphRAGIndexManager
-from .graphrag.local_context import _GraphRAGLocalContextBuilder
-from .graphrag.utils import extract_retrieved_contexts
+
+from .datasets import BaseDataset
 from .llm import AsyncLangChainOpenAILLM
 from .prompts import DEFAULT_TMPLT
 from .utils import (

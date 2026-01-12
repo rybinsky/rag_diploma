@@ -58,7 +58,12 @@ class SimplePydanticPrompt:
         # print("END\n")
         if hasattr(input, "id"):
             data["id"] = input.id
-        return self.output_model.model_validate(data)
+        # safe return
+        try:
+            return self.output_model.model_validate(data)
+        except Exception as e:
+            data["output"] = []
+            return self.output_model.model_validate(data)
 
 
 async def run_async_metric(

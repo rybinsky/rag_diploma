@@ -19,12 +19,13 @@ metrics:
   - rouge_score
 
 params_grid:
-  retrieve_k: [5]
+  retrieve_k: [5, 15, 25]
   unit_mode:
     - raw
-    # - sentences
-    # - claims
-  use_reranker: [true]
+    - sentences
+    - claims
+  use_reranker: [true, false]
+  max_iterations: [3, 4, 5]
 
 
 hydra:

@@ -284,7 +284,7 @@ class AsyncAgenticRAG:
         planner_llm: Optional[AsyncLangChainOpenAILLM] = None,
         top_k: int = 5,
         max_iterations: int = 5,
-        verbose: bool = True,  # <<< NEW
+        verbose: bool = False,  # <<< NEW
     ):
         self.concurrency = concurrency
         self.retriever = retriever
@@ -473,7 +473,7 @@ class AsyncAgenticRAG:
         self._dbg(f"[ASYNC] start _evaluate_async total={total}")
 
         tasks = []
-        for q in self.dataset.questions_answers[:15]:
+        for q in self.dataset.questions_answers:
             self._dbg(f"[ASYNC] create task id={q['id']}")
             tasks.append(self._evaluate_one(q))
 

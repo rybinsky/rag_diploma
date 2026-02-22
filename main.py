@@ -8,6 +8,7 @@ from omegaconf import DictConfig
 
 from rags import (
     AsyncAgenticRAG,
+    AsyncGraphRAGPerId,
     AsyncLangChainOpenAILLM,
     AsyncVanillaRAG,
     BaseDataset,

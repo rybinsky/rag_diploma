@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qwen3vl-30b-vllm-h100
+  namespace: llm-ucp
+  labels:
+    app: llm-qwen3vl-30b
+    version: qwen3vl-30b-compatible
+    llm-svc/llm-ucp: "true"
+    network-policy/svc-llm-ucp-access: "true"
+  annotations:
+    kubernetes.io/change-cause: "Deployment of Qwen3-VL-30B model with vLLM"
+    vk.team/scheduleShared: "true"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: llm-qwen3vl-30b
+  template:
+    metadata:
+      annotations:
+        vk.team/scheduleShared: "true"
+      labels:
+        app: llm-qwen3vl-30b
+        llm-svc/llm-ucp: "true"
+        network-policy/svc-llm-ucp-access: "true"
+    spec:
+      volumes:
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 50Gi
+      containers:
+        - name: vllm
+          image: registry-gitlab.corp.mail.ru/platforma-adm/ml/registry/ucp/vllm-openai:qwen3vl-compatible
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              protocol: TCP
+            - containerPort: 8000 # Main vLLM API port
+              protocol: TCP
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              python -m vllm.entrypoints.openai.api_server \
+                --model Qwen/Qwen3-VL-30B-A3B-Instruct \
+                --served-model-name Qwen/Qwen3-VL-30B-A3B-Instruct \
+                --tensor-parallel-size 1 \
+                --mm-encoder-tp-mode data \
+                --enable-expert-parallel \
+                --host 0.0.0.0 \
+                --port 8000 \
+                --dtype bfloat16 \
+                --gpu-memory-utilization 0.95 \
+                --max-model-len 8096
+          env:
+            - name: CUDA_VISIBLE_DEVICES
+              value: "0" # Use first GPU
+            - name: VLLM_LOGGING_LEVEL
+              value: "INFO"
+            - name: HF_ENDPOINT
+              value: "http://huggingface.proxy" # Internal HuggingFace mirror
+          resources:
+            requests:
+              cpu: "27"
+              memory: 226Gi
+              nvidia.com/gpu.h100.pa: "1" # 1x H100 GPU per pod
+            limits:
+              cpu: "27"
+              memory: 226Gi
+              nvidia.com/gpu.h100.pa: "1"
+          volumeMounts:
+            - name: shm
+              mountPath: /dev/shm
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 1600 # Wait ~25min for model loading
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 1600 # Wait ~25min for model loading
+            periodSeconds: 5
+      restartPolicy: Always
+      dnsPolicy: ClusterFirst
+      schedulerName: default-scheduler
+      securityContext:
+        fsGroup: 100
+      terminationGracePeriodSeconds: 30
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25% # Max 25% pods down during rolling update
+      maxSurge: 25% # Max 25% extra pods during rolling update

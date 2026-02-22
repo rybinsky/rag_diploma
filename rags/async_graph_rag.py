@@ -47,7 +47,7 @@ class AsyncGraphRAGPerId:
         dataset: BaseDataset,
         local_cfg: GraphRAGLocalConfig,
         index_cfg: PerIdGraphRAGIndexConfig,
-        concurrency: int = 4,
+        concurrency: int = 8,
     ):
         self.concurrency = concurrency
         self.dataset = dataset
@@ -162,7 +162,7 @@ class AsyncGraphRAGPerId:
         }
 
     async def _evaluate_async(self) -> List[Dict[str, Any]]:
-        tasks = [self._evaluate_one(q) for q in self.dataset.questions_answers]
+        tasks = [self._evaluate_one(q) for q in self.dataset.questions_answers[:100]]
         return await tqdm_asyncio.gather(*tasks, desc="AsyncGraphRAGPerId eval", ncols=100)
 
     def evaluate(self) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:

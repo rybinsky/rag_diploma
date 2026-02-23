@@ -4,7 +4,7 @@ metadata:
   name: qwen3vl-30b-vllm-h100
   namespace: llm-ucp
   labels:
-    app: llm-qwen3vl-30b
+    app: qwen3vl-30b-vllm-h100
     version: qwen3vl-30b-compatible
     llm-svc/llm-ucp: "true"
     network-policy/svc-llm-ucp-access: "true"
@@ -15,13 +15,13 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: llm-qwen3vl-30b
+      app: qwen3vl-30b-vllm-h100
   template:
     metadata:
       annotations:
         vk.team/scheduleShared: "true"
       labels:
-        app: llm-qwen3vl-30b
+        app: qwen3vl-30b-vllm-h100
         llm-svc/llm-ucp: "true"
         network-policy/svc-llm-ucp-access: "true"
     spec:

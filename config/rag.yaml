@@ -4,11 +4,14 @@ defaults:
   - vector_store: faiss
   - embeddings: openai_client
   - dataset: wikimultihop
+  - graphrag_local: default
+  - graphrag_index: default
 
-rag: agentic
+# rag: agentic
 # rag: vanilla
+rag: graph
 
-concurrency: 1
+concurrency: 8
 
 rouge_type: rougeL
 
@@ -19,13 +22,13 @@ metrics:
   - rouge_score
 
 params_grid:
-  retrieve_k: [5, 15, 25]
+  retrieve_k: [25]
   unit_mode:
     - raw
-    - sentences
-    - claims
-  use_reranker: [true, false]
-  max_iterations: [3, 4, 5]
+    # - sentences
+    # - claims
+  use_reranker: [false]
+  # max_iterations: [3, 4, 5]
 
 
 hydra:

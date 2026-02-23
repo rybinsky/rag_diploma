@@ -1,0 +1,18 @@
+_target_: rags.graphrag.GraphRAGLocalConfig
+
+# index_dir будет перезаписан в рантайме в _get_builder_for_id()
+index_dir: "."
+
+community_level: 2
+lancedb_subdir: "lancedb"
+
+max_context_tokens: 12000
+text_unit_prop: 0.5
+community_prop: 0.1
+top_k_mapped_entities: 10
+top_k_relationships: 10
+include_entity_rank: true
+include_relationship_weight: true
+include_community_rank: false
+use_community_summary: true
+return_candidate_context: true

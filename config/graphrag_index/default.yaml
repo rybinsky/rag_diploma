@@ -1,0 +1,20 @@
+_target_: rags.graphrag.PerIdGraphRAGIndexConfig
+
+# куда складываем per-id проекты GraphRAG
+index_root: ${hydra:runtime.cwd}/outputs/graphrag_indexes
+
+# settings.yaml из graphrag init (ОБЯЗАТЕЛЬНО укажи реальный путь)
+settings_template_path: ${hydra:runtime.cwd}/graphrag_template/settings.yaml
+
+graphrag_cli: graphrag
+force_rebuild: false
+
+# LLM для индексации (entity extraction / summaries и т.п.)
+llm_base_url: ${llm.base_url}
+llm_api_key: ${llm.api_key}
+llm_model_name: ${llm.model_name}
+
+# Embeddings для индексации
+embedding_base_url: ${embeddings.base_url}
+embedding_api_key: ${embeddings.api_key}
+embedding_model_name: ${embeddings.model_name}

@@ -9,6 +9,7 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from tqdm.asyncio import tqdm_asyncio
 
+from rags.embeddings import BaseEmbeddings
 from rags.graphrag import (
     GraphRAGLocalConfig,
     PerIdGraphRAGIndexConfig,
@@ -32,18 +33,10 @@ logger = setup_logging("rags.graphrag")
 
 
 class AsyncGraphRAGPerId:
-    """
-    Для каждого sample id строит (или переиспользует) отдельный GraphRAG индекс,
-    затем делает Local Search и генерит ответ.
-
-    Адаптировано под WikiMultihopQADataset:
-      - documents: List[Document(page_content=ctx, metadata={"id": sample_id, "embedding": ...})]
-      - questions_answers: List[{"id":..., "question":..., "answer":...}]
-    """
-
     def __init__(
         self,
         llm: AsyncLangChainOpenAILLM,
+        embeddings: BaseEmbeddings,
         dataset: BaseDataset,
         local_cfg: GraphRAGLocalConfig,
         index_cfg: PerIdGraphRAGIndexConfig,
@@ -51,6 +44,7 @@ class AsyncGraphRAGPerId:
     ):
         self.concurrency = concurrency
         self.dataset = dataset
+        self.embeddings = embeddings
 
         gpu_count = detect_gpu_count()
         logger.info(f"Detected GPUs: {gpu_count}")
@@ -67,15 +61,9 @@ class AsyncGraphRAGPerId:
         self.local_cfg_template = local_cfg
 
         self._builders: Dict[str, _GraphRAGLocalContextBuilder] = {}
-
-        # ✅ ВАЖНО: строим мапу id -> list[text] один раз
         self._docs_by_id: Dict[str, List[str]] = self._build_docs_by_id()
 
     def _build_docs_by_id(self) -> Dict[str, List[str]]:
-        """
-        Под твой датасет: берём documents и группируем по metadata["id"].
-        Это делается один раз при создании RAG (быстро и удобно).
-        """
         docs = getattr(self.dataset, "documents", None)
         if not docs:
             raise RuntimeError("Dataset.documents is empty. Did you call dataset.prepare(...) ?")
@@ -112,7 +100,10 @@ class AsyncGraphRAGPerId:
             return self._builders[sid]
 
         cfg = GraphRAGLocalConfig(**{**self.local_cfg_template.__dict__, "index_dir": str(index_dir)})
-        builder = _GraphRAGLocalContextBuilder(cfg)
+
+        # ✅ builder теперь использует твои embeddings
+        builder = _GraphRAGLocalContextBuilder(cfg=cfg, embeddings=self.embeddings)
+
         self._builders[sid] = builder
         return builder
 
@@ -124,25 +115,22 @@ class AsyncGraphRAGPerId:
         async with self.graphrag_semaphore:
             r0 = time.perf_counter()
 
-            # ✅ docs_text берём из заранее построенной мапы (без скана каждый раз)
             docs_text = await asyncio.to_thread(self._get_docs_for_id, sample_id)
 
-            # ✅ индекс создаётся только если нет .ready/output
             index_dir = await asyncio.to_thread(self.index_manager.ensure_index, sample_id, docs_text)
-
             builder = self._get_builder_for_id(sample_id, index_dir)
 
-            # build_context всегда выполняется (это retrieval)
-            context_text, context_records = await asyncio.to_thread(builder.build_context, question)
+            context_chunks, context_records = await asyncio.to_thread(builder.build_context, question)
             r1 = time.perf_counter()
 
-        retrieved_contexts = extract_retrieved_contexts(context_text, context_records)
+        # retrieved_contexts = extract_retrieved_contexts(context_text, context_records)
+        # print(context_records["sources"].text.values)
 
         async with self.llm_semaphore:
             l0 = time.perf_counter()
             llm = await self.llm_router.get()
             qa_chain = self.prompt | llm | self.parser
-            response = await qa_chain.ainvoke({"context": context_text, "query": question})
+            response = await qa_chain.ainvoke({"context": context_chunks, "query": question})
             l1 = time.perf_counter()
 
         graphrag_t = r1 - r0
@@ -156,13 +144,13 @@ class AsyncGraphRAGPerId:
         return {
             "id": sample_id,
             "user_input": question,
-            "retrieved_contexts": retrieved_contexts,
+            "retrieved_contexts": list(context_records["sources"].text.values),
             "response": response,
             "reference": query.get("answer"),
         }
 
     async def _evaluate_async(self) -> List[Dict[str, Any]]:
-        tasks = [self._evaluate_one(q) for q in self.dataset.questions_answers[:100]]
+        tasks = [self._evaluate_one(q) for q in self.dataset.questions_answers[:50]]
         return await tqdm_asyncio.gather(*tasks, desc="AsyncGraphRAGPerId eval", ncols=100)
 
     def evaluate(self) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:

@@ -67,8 +67,8 @@ def _safe_write_json(path: Path, obj: dict) -> None:
 @hydra.main(config_path="config", config_name="rag", version_base="1.1")
 def main(cfg: DictConfig) -> None:
     # allow both
-    if cfg.rag not in ("vanilla", "agentic"):
-        raise ValueError(f"Unimplemented or incorrect method: {cfg.rag}, please check it")
+    if cfg.rag not in ("vanilla", "agentic", "graph"):
+        raise ValueError(f"Unimplemented or incorrect method: '{cfg.rag}', please check it")
 
     logger.info(f"Starting evaluating {cfg.rag} rag")
 
@@ -157,7 +157,7 @@ def main(cfg: DictConfig) -> None:
                 dataset=dataset,
                 concurrency=cfg.concurrency,
             )
-        else:
+        elif cfg.rag == "agentic":
             rag = AsyncAgenticRAG(
                 llm=llm,
                 retriever=retriever,
@@ -167,11 +167,19 @@ def main(cfg: DictConfig) -> None:
                 top_k=top_k,
                 max_iterations=max_iterations,
             )
+        else:
+            rag = AsyncGraphRAGPerId(
+                llm=llm,
+                embeddings=embeddings,
+                dataset=dataset,
+                local_cfg=instantiate(cfg.graphrag_local),
+                index_cfg=instantiate(cfg.graphrag_index),
+                concurrency=cfg.concurrency,
+            )
 
         try:
             results, profiling = rag.evaluate()
             current_results.update(profiling)
-
             for metric in cfg.metrics:
                 metric_result = asyncio.run(
                     METRICS[metric](

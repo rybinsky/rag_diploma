@@ -18,15 +18,18 @@ class GraphRAGLocalConfig:
     use_community_summary: bool = True
     return_candidate_context: bool = True
 
-    embedding_model_provider: str = "openai"
-    embedding_model_name: str = "text-embedding-3-small"
-    api_key_env: str = "GRAPHRAG_API_KEY"
-
 
 @dataclass
 class PerIdGraphRAGIndexConfig:
     index_root: str
-    api_key_env: str = "GRAPHRAG_API_KEY"
     settings_template_path: str = ""
     graphrag_cli: str = "graphrag"
     force_rebuild: bool = False
+
+    llm_base_url: str = "http://localhost:8765/v1"
+    llm_api_key: str = "EMPTY"
+    llm_model_name: str = "Qwen/Qwen3-VL-30B-A3B-Instruct"
+
+    embedding_base_url: str = "http://localhost:8865/v1"
+    embedding_api_key: str = "EMPTY"
+    embedding_model_name: str = "BAAI/bge-base-en-v1.5"

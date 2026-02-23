@@ -1,22 +1,129 @@
+from __future__ import annotations
+
 from pathlib import Path
-from typing import Any, Optional, Tuple
+from typing import Any, List, Optional, Protocol, Tuple, runtime_checkable
 
 import pandas as pd
 
 from .configs import GraphRAGLocalConfig
-from .utils import extract_retrieved_contexts
+
+
+@runtime_checkable
+class _EmbeddingsLike(Protocol):
+    def embed_documents(self, texts: List[str]) -> List[List[float]]:
+        ...
+
+    def embed_query(self, text: str) -> List[float]:
+        ...
+
+
+class _GraphRAGEmbeddingsAdapter:
+    """
+    Делает твой embeddings объект совместимым с тем, что GraphRAG ожидает
+    (разные версии GraphRAG могут дергать разные методы).
+    """
+
+    def __init__(self, embeddings: _EmbeddingsLike):
+        self.embeddings = embeddings
+
+    def embed_documents(self, texts: List[str]) -> List[List[float]]:
+        return self.embeddings.embed_documents(texts)
+
+    def embed_query(self, text: str) -> List[float]:
+        return self.embeddings.embed_query(text)
+
+    def embed(self, texts: List[str]) -> List[List[float]]:
+        return self.embeddings.embed_documents(texts)
+
+    def __call__(self, texts: List[str]) -> List[List[float]]:
+        return self.embeddings.embed_documents(texts)
+
+
+class _SimpleTokenizer:
+    """
+    Фоллбэк-токенайзер только для бюджетирования.
+    """
+
+    def encode(self, text: str) -> list[int]:
+        if not text:
+            return []
+        return list(range(len(text.split())))
+
+    def decode(self, ids: list[int]) -> str:
+        return ""
+
+
+def _build_default_tokenizer() -> Any:
+    """
+    Пытаемся tiktoken (лучше), иначе fallback.
+    """
+    try:
+        import tiktoken  # type: ignore
+
+        enc = tiktoken.get_encoding("cl100k_base")
+
+        class _TikTokenizer:
+            def encode(self, text: str) -> list[int]:
+                return enc.encode(text or "")
+
+            def decode(self, ids: list[int]) -> str:
+                return enc.decode(ids)
+
+            # ✅ то, чего не хватает GraphRAG
+            def num_tokens(self, text: str) -> int:
+                return len(self.encode(text))
+
+            # ✅ алиасы на случай других версий
+            def count_tokens(self, text: str) -> int:
+                return self.num_tokens(text)
+
+            def get_num_tokens(self, text: str) -> int:
+                return self.num_tokens(text)
+
+        return _TikTokenizer()
+    except Exception:
+
+        class _SimpleTokenizer:
+            def encode(self, text: str) -> list[int]:
+                if not text:
+                    return []
+                return list(range(len(text.split())))
+
+            def decode(self, ids: list[int]) -> str:
+                return ""
+
+            # ✅ то же самое для фоллбэка
+            def num_tokens(self, text: str) -> int:
+                return len(self.encode(text))
+
+            def count_tokens(self, text: str) -> int:
+                return self.num_tokens(text)
+
+            def get_num_tokens(self, text: str) -> int:
+                return self.num_tokens(text)
+
+        return _SimpleTokenizer()
 
 
 class _GraphRAGLocalContextBuilder:
     """
-    Ленивая загрузка индексных parquet + подключение LanceDB,
-    и создание LocalSearchMixedContext (GraphRAG).
+    Lazy load parquet + LanceDB + LocalSearchMixedContext.
+
+    ВАЖНО: для entity mapping и пр. используется твой embeddings endpoint.
     """
 
-    def __init__(self, cfg: GraphRAGLocalConfig):
+    def __init__(
+        self,
+        cfg: GraphRAGLocalConfig,
+        embeddings: _EmbeddingsLike,
+        tokenizer: Optional[Any] = None,
+    ):
         self.cfg = cfg
         self._loaded = False
-        self.context_builder = None
+        self.context_builder: Optional[Any] = None
+
+        self._embeddings = embeddings
+        self._tokenizer_override = tokenizer
 
     def _load(self) -> None:
         if self._loaded:
@@ -26,13 +133,7 @@ class _GraphRAGLocalContextBuilder:
         if not index_dir.exists():
             raise FileNotFoundError(f"GraphRAG index_dir not found: {index_dir}")
 
-        # optional dependency
-        import os as _os
-
-        from graphrag.config.enums import ModelType
-        from graphrag.config.models.language_model_config import LanguageModelConfig
         from graphrag.config.models.vector_store_schema_config import VectorStoreSchemaConfig
-        from graphrag.language_model.manager import ModelManager
         from graphrag.query.context_builder.entity_extraction import EntityVectorStoreKey
         from graphrag.query.indexer_adapters import (
             read_indexer_covariates,
@@ -42,39 +143,10 @@ class _GraphRAGLocalContextBuilder:
             read_indexer_text_units,
         )
         from graphrag.query.structured_search.local_search.mixed_context import LocalSearchMixedContext
-        from graphrag.tokenizer.get_tokenizer import get_tokenizer
         from graphrag.vector_stores.lancedb import LanceDBVectorStore
 
-        api_key = _os.environ.get(self.cfg.api_key_env)
-        if not api_key:
-            raise EnvironmentError(
-                f"Missing API key for GraphRAG. Please set env {self.cfg.api_key_env}=... "
-                f"(used for embeddings in Local Search)."
-            )
-
-        # tokenizer нужен MixedContext для бюджетирования токенов
-        chat_config = LanguageModelConfig(
-            api_key=api_key,
-            type=ModelType.Chat,
-            model_provider="openai",
-            model="gpt-4.1",
-            max_retries=5,
-        )
-        tokenizer = get_tokenizer(chat_config)
-
-        # embedding model for entity mapping
-        embedding_config = LanguageModelConfig(
-            api_key=api_key,
-            type=ModelType.Embedding,
-            model_provider=self.cfg.embedding_model_provider,
-            model=self.cfg.embedding_model_name,
-            max_retries=10,
-        )
-        text_embedder = ModelManager().get_or_create_embedding_model(
-            name="graphrag_local_embedding",
-            model_type=ModelType.Embedding,
-            config=embedding_config,
-        )
+        tokenizer = self._tokenizer_override or _build_default_tokenizer()
+        text_embedder = _GraphRAGEmbeddingsAdapter(self._embeddings)
 
         def _p(name: str) -> Path:
             return index_dir / f"{name}.parquet"
@@ -96,7 +168,6 @@ class _GraphRAGLocalContextBuilder:
         reports = read_indexer_reports(reports_df, communities_df, self.cfg.community_level)
         text_units = read_indexer_text_units(text_units_df)
 
-        # connect LanceDB
         lancedb_uri = str(index_dir / self.cfg.lancedb_subdir)
         description_embedding_store = LanceDBVectorStore(
             vector_store_schema_config=VectorStoreSchemaConfig(index_name="default-entity-description")
@@ -119,6 +190,7 @@ class _GraphRAGLocalContextBuilder:
 
     def build_context(self, query: str) -> Tuple[str, Optional[Any]]:
         self._load()
+        assert self.context_builder is not None
 
         params = dict(
             max_tokens=self.cfg.max_context_tokens,
@@ -134,6 +206,5 @@ class _GraphRAGLocalContextBuilder:
         )
 
         res = self.context_builder.build_context(query=query, conversation_history=None, **params)
-        if isinstance(res, tuple) and len(res) == 2:
-            return res[0], res[1]
-        return res, None
+
+        return res.context_chunks, res.context_records

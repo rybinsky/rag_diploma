@@ -1,0 +1,7 @@
+{
+  "dataset": "datasets/2WikiMultihopQA/dev.parquet",
+  "llm": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+  "concurrency": 8,
+  "rag": "graph",
+  "results": []
+}

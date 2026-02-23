@@ -28,3 +28,199 @@
 [2026-01-04 16:07:40,733][faiss.loader][INFO] - Loading faiss.
 [2026-01-04 16:07:40,772][faiss.loader][INFO] - Successfully loaded faiss.
 [2026-01-04 16:08:59,329][absl][INFO] - Using default tokenizer.
+[2026-02-22 15:07:05,026][faiss.loader][INFO] - Loading faiss.
+[2026-02-22 15:07:05,184][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-22 15:09:13,066][faiss.loader][INFO] - Loading faiss.
+[2026-02-22 15:09:13,093][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-22 15:13:31,380][faiss.loader][INFO] - Loading faiss.
+[2026-02-22 15:13:31,409][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-22 15:15:31,399][faiss.loader][INFO] - Loading faiss.
+[2026-02-22 15:15:31,428][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-22 15:19:29,736][faiss.loader][INFO] - Loading faiss.
+[2026-02-22 15:19:29,767][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-22 15:23:51,667][faiss.loader][INFO] - Loading faiss.
+[2026-02-22 15:23:51,693][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-22 15:25:40,722][faiss.loader][INFO] - Loading faiss.
+[2026-02-22 15:25:40,750][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-22 15:32:56,247][faiss.loader][INFO] - Loading faiss.
+[2026-02-22 15:32:56,274][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-22 15:35:03,758][faiss.loader][INFO] - Loading faiss.
+[2026-02-22 15:35:03,787][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-22 15:36:39,152][faiss.loader][INFO] - Loading faiss.
+[2026-02-22 15:36:39,169][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-22 15:40:50,975][faiss.loader][INFO] - Loading faiss.
+[2026-02-22 15:40:51,005][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-22 15:42:02,169][faiss.loader][INFO] - Loading faiss.
+[2026-02-22 15:42:02,197][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 20:45:43,355][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 20:45:43,395][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 20:52:48,925][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 20:52:48,953][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 20:56:45,174][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 20:56:45,204][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:03:12,110][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:03:12,137][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:06:48,269][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:06:48,296][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:08:12,598][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:09:09,032][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:11:08,832][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:12:58,597][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:13:54,068][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:15:18,210][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:15:18,245][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:15:26,728][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:15:31,893][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:15:36,014][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:15:39,616][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:15:42,872][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:18:43,528][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:18:43,560][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:18:50,915][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:18:55,616][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:18:58,354][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:19:01,204][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:19:06,127][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:28:35,007][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:28:35,037][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:28:44,691][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:39:05,133][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:39:05,160][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:39:14,262][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:41:59,850][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:41:59,895][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:42:09,153][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:42:36,267][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:42:36,298][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:42:45,473][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:43:47,216][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:43:47,247][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:43:56,733][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:44:21,751][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:44:21,779][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:44:30,527][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:45:45,339][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:45:45,369][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:45:54,278][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:50:25,294][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:50:25,336][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:50:34,548][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:58:07,871][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:58:07,901][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:58:17,260][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:58:45,411][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:58:45,442][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:58:54,567][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 21:59:50,564][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 21:59:50,593][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 21:59:59,491][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:01:31,010][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 22:01:31,041][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 22:01:39,958][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:03:43,342][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 22:03:43,370][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 22:03:52,364][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:04:59,850][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 22:04:59,885][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 22:05:08,953][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:05:13,626][absl][INFO] - Using default tokenizer.
+[2026-02-23 22:05:19,649][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:05:24,424][absl][INFO] - Using default tokenizer.
+[2026-02-23 22:05:30,358][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:05:35,050][absl][INFO] - Using default tokenizer.
+[2026-02-23 22:05:41,024][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:05:45,866][absl][INFO] - Using default tokenizer.
+[2026-02-23 22:05:51,887][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:05:56,782][absl][INFO] - Using default tokenizer.
+[2026-02-23 22:06:03,004][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:06:07,970][absl][INFO] - Using default tokenizer.
+[2026-02-23 22:06:14,095][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:07:59,042][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 22:07:59,077][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 22:08:32,184][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 22:08:32,211][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 22:08:42,949][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:08:43,415][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:08:44,051][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:08:46,257][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:08:48,490][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:08:54,937][absl][INFO] - Using default tokenizer.
+[2026-02-23 22:11:24,417][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 22:11:24,447][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 22:12:07,439][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 22:12:07,465][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 22:12:34,502][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:12:35,513][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:12:38,558][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:12:50,429][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:12:58,874][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:13:08,022][absl][INFO] - Using default tokenizer.
+[2026-02-23 22:22:19,398][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 22:22:19,426][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 22:24:15,639][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:24:33,549][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:25:52,480][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:25:54,139][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:26:52,641][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:32:33,143][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 22:32:33,169][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 22:34:05,828][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:34:15,583][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:36:18,475][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:36:20,987][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:36:26,270][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:37:12,725][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:37:53,528][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:38:50,713][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:38:57,897][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:39:04,438][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:39:14,507][absl][INFO] - Using default tokenizer.
+[2026-02-23 22:39:56,588][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 22:39:56,620][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 22:52:55,153][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 22:52:55,182][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 22:53:02,051][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:53:03,387][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:54:19,101][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:54:35,180][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:54:37,736][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:54:41,104][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:54:44,762][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:54:47,476][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:54:50,165][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:54:52,221][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:54:54,400][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:55:02,988][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:55:40,640][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:56:20,520][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:56:24,149][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:56:26,805][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:57:11,748][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:57:21,060][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:58:04,066][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:58:10,911][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 22:58:25,350][absl][INFO] - Using default tokenizer.
+[2026-02-23 22:59:14,443][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 22:59:14,471][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 23:00:02,671][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 23:00:02,701][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 23:00:11,379][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:00:59,450][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:01:03,146][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:01:23,092][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:01:26,871][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:01:38,238][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:01:41,917][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:02:08,321][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:02:13,302][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:02:19,450][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:02:21,502][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:02:24,683][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:03:23,021][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:03:25,492][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:03:26,721][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:03:28,547][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:04:47,173][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state
+[2026-02-23 23:06:53,066][faiss.loader][INFO] - Loading faiss.
+[2026-02-23 23:06:53,082][faiss.loader][INFO] - Successfully loaded faiss.
+[2026-02-23 23:07:49,293][graphrag.query.structured_search.local_search.mixed_context][WARNING] - Reached token limit - reverting to previous context state

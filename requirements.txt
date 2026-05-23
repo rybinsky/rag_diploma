@@ -1,0 +1,14 @@
+# Зависимости для demo_app.py с реальной токенизацией
+
+# Streamlit
+streamlit==1.29.0
+
+# Визуализация
+plotly==5.18.0
+pandas==2.1.0
+
+# Токенизация и загрузка документов
+tiktoken==0.5.2
+langchain==0.1.0
+langchain-community==0.0.10
+pypdf==3.17.0

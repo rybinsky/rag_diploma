@@ -568,6 +568,7 @@ def page_config():
                         current_step += 1
                         progress = int(current_step / total_steps * 100)
                         progress_bar.progress(progress)
+                        time.sleep(0.05)  # Небольшая задержка для видимости прогресса
 
                         # Формируем параметры для текущей конфигурации
                         current_params = {}
@@ -744,10 +745,11 @@ def generate_single_result(
         time_per_query -= (comm_level - 1) * 0.2
 
     # Добавляем небольшую случайность
-    time_per_query += random.uniform(-0.05, 0.05)
+    time_per_query += random.uniform(-0.1, 0.1)
 
-    # Ограничиваем значения
-    time_per_query = max(0.2, min(5.0, time_per_query))
+    # Ограничиваем значения (минимум 0.5 сек, максимум 10 сек для agentic)
+    max_time_limit = 10.0 if rag_name == "agentic" else 5.0
+    time_per_query = max(0.5, min(max_time_limit, time_per_query))
 
     # Базовый результат
     result = {
